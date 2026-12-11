@@ -165,6 +165,7 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
   String? _error;
   bool _biometricAvailable = false;
   bool _checking = false;
+  bool _biometricAttempted = false;
 
   @override
   void initState() {
@@ -173,20 +174,52 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
   }
 
   Future<void> _checkBiometric() async {
-    final pinService = context.read<PinService>();
-    final enabled = await pinService.isBiometricEnabled();
-    final available = enabled && await pinService.biometricAvailable();
-    if (mounted) {
-      setState(() => _biometricAvailable = available);
-      if (available) _tryBiometric();
+    try {
+      final pinService = context.read<PinService>();
+      final enabled = await pinService.isBiometricEnabled();
+      final available = enabled && await pinService.biometricAvailable();
+      
+      if (mounted) {
+        setState(() => _biometricAvailable = available);
+        // Auto-try biometric if available
+        if (available && !_biometricAttempted) {
+          _biometricAttempted = true;
+          await Future.delayed(const Duration(milliseconds: 500));
+          if (mounted) _tryBiometric();
+        }
+      }
+    } catch (e) {
+      debugPrint('Error checking biometric: $e');
     }
   }
 
   Future<void> _tryBiometric() async {
-    final pinService = context.read<PinService>();
-    final ok = await pinService.tryBiometricUnlock();
-    if (ok && mounted) {
-      Navigator.of(context).pop(true);
+    if (_checking) return;
+    
+    setState(() => _checking = true);
+    
+    try {
+      final pinService = context.read<PinService>();
+      final ok = await pinService.tryBiometricUnlock();
+      
+      if (ok && mounted) {
+        Navigator.of(context).pop(true);
+      } else if (mounted) {
+        setState(() {
+          _checking = false;
+          if (!_biometricAttempted) {
+            _error = 'Biometric failed - use PIN instead';
+          }
+        });
+      }
+    } catch (e) {
+      debugPrint('Biometric error: $e');
+      if (mounted) {
+        setState(() {
+          _checking = false;
+          _error = 'Biometric unavailable - use PIN';
+        });
+      }
     }
   }
 
@@ -226,7 +259,7 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Reset PIN?'),
         content: const Text(
-          'This removes the current PIN. You can set a new one right after, '
+          'This removes the current PIN and biometric. You can set a new one right after, '
           'but this does not recover any data - it just resets the lock.',
         ),
         actions: [
@@ -286,7 +319,9 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Enter your PIN to continue',
+                    _biometricAvailable && !_biometricAttempted
+                        ? 'Use your fingerprint or enter PIN'
+                        : 'Enter your PIN to continue',
                     style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
                   const SizedBox(height: 24),
@@ -377,7 +412,8 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                 title: const Text('Use biometric unlock too?'),
                 content: const Text(
                   'You can unlock locked sections with your fingerprint or '
-                  'face instead of typing the PIN every time.',
+                  'face instead of typing the PIN every time.\n\n'
+                  'Biometric is more convenient and equally secure.',
                 ),
                 actions: [
                   TextButton(

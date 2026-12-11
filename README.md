@@ -21,7 +21,6 @@
 [![Issues](https://img.shields.io/github/issues/aj-aditya19/MyVault?style=flat-square&color=E53935)](https://github.com/aj-aditya19/MyVault/issues)
 ![Last commit](https://img.shields.io/github/last-commit/aj-aditya19/MyVault?style=flat-square&color=43A047)
 ![Repo size](https://img.shields.io/github/repo-size/aj-aditya19/MyVault?style=flat-square&color=8E24AA)
-![Views](https://komarev.com/ghpvc/?username=aj-aditya19&label=Repo%20views&color=0e7490&style=flat-square)
 
 <br/>
 
@@ -43,8 +42,9 @@
 
 It's built **offline-first**: everything works without an account or internet connection, is stored encrypted on your device, and optionally syncs to the cloud when you sign in.
 
-> 💡 _"Small steps count. Set one task and one budget for today, then make it happen."_
-
+<div align="center">
+"Small steps count. Set one task and one budget for today, then make it happen."
+</div>
 ---
 
 ## Download
@@ -53,8 +53,6 @@ It's built **offline-first**: everything works without an account or internet co
 
 [![Download APK](https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/aj-aditya19/MyVault/releases/download/v.21.9/MyVault.apk)
 [![Download EXE](https://img.shields.io/badge/Download-Windows%20EXE-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/aj-aditya19/MyVault/releases/download/v.21.9/MyVault.exe)
-
-<sub>Looking for older versions? See all <a href="https://github.com/aj-aditya19/MyVault/releases">releases</a>.</sub>
 
 </div>
 
