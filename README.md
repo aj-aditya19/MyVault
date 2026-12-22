@@ -51,8 +51,8 @@ It's built **offline-first**: everything works without an account or internet co
 
 <div align="center">
 
-[![Download APK](https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/aj-aditya19/MyVault/releases/download/v.21.9/MyVault.apk)
-[![Download EXE](https://img.shields.io/badge/Download-Windows%20EXE-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/aj-aditya19/MyVault/releases/download/v.21.9/MyVault.exe)
+[![Download APK](https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/aj-aditya19/MyVault/releases/download/v.22.12/MyVault.apk)
+[![Download EXE](https://img.shields.io/badge/Download-Windows%20EXE-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/aj-aditya19/MyVault/releases/download/v.21.9/MyVault-exe.zip)
 
 </div>
 
