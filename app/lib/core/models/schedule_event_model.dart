@@ -1,5 +1,7 @@
+// Data model of a schedule event.
 import 'package:flutter/material.dart';
 
+// This lists the event categories.
 enum ScheduleCategory {
   workout,
   study,
@@ -13,7 +15,9 @@ enum ScheduleCategory {
   other,
 }
 
+// This adds a name, icon and color to each category.
 extension ScheduleCategoryX on ScheduleCategory {
+  // This function returns the category name.
   String get label {
     switch (this) {
       case ScheduleCategory.workout:
@@ -39,6 +43,7 @@ extension ScheduleCategoryX on ScheduleCategory {
     }
   }
 
+  // This function returns the category icon.
   IconData get icon {
     switch (this) {
       case ScheduleCategory.workout:
@@ -64,6 +69,7 @@ extension ScheduleCategoryX on ScheduleCategory {
     }
   }
 
+  // This function returns the category color.
   Color get color {
     switch (this) {
       case ScheduleCategory.workout:
@@ -90,6 +96,7 @@ extension ScheduleCategoryX on ScheduleCategory {
   }
 }
 
+// This function turns saved text into a category.
 ScheduleCategory categoryFromString(String? value) {
   return ScheduleCategory.values.firstWhere(
     (c) => c.name == value,
@@ -97,6 +104,7 @@ ScheduleCategory categoryFromString(String? value) {
   );
 }
 
+// This class holds one event.
 class ScheduleEvent {
   final String id;
   String title;
@@ -118,17 +126,23 @@ class ScheduleEvent {
     this.isDone = false,
   });
 
+  // This function returns the event date without time.
   DateTime get dayOnly => DateTime(date.year, date.month, date.day);
 
+  // This function returns when the event starts.
   DateTime get startDateTime =>
       DateTime(date.year, date.month, date.day, start.hour, start.minute);
 
+  // This function returns when the event ends.
   DateTime get endDateTime =>
       DateTime(date.year, date.month, date.day, end.hour, end.minute);
 
+  // This function returns the start as minutes of the day.
   int get startMinutes => start.hour * 60 + start.minute;
+  // This function returns the end as minutes of the day.
   int get endMinutes => end.hour * 60 + end.minute;
 
+  // This function converts an event into data that can be saved.
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,
@@ -140,6 +154,7 @@ class ScheduleEvent {
     'isDone': isDone,
   };
 
+  // This function rebuilds an event from saved data.
   factory ScheduleEvent.fromJson(Map<String, dynamic> json) {
     final dateParts = (json['date']?.toString() ?? '').split('-');
     final date = dateParts.length == 3
@@ -180,10 +195,13 @@ class ScheduleEvent {
   }
 }
 
+// This function turns a date into text.
 String _fmtDate(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+// This function turns a time into text.
 String _fmtTime(TimeOfDay t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
+// This function returns the date key of an event.
 String scheduleDateKey(DateTime d) => _fmtDate(d);

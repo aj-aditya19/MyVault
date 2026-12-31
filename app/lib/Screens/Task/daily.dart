@@ -1,3 +1,5 @@
+// Daily tasks. Weekly completion counts Friday to today.
+import 'package:app/core/utils/week_utils.dart';
 import 'package:app/Screens/Task/daily_checkin_screen.dart';
 import 'package:app/Screens/Task/dailyhistory.dart';
 import 'package:app/Screens/Task/task_form_sheet.dart';
@@ -9,15 +11,19 @@ import 'package:app/core/widgets/common_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
+// This lists the task filter options.
 enum _StatusFilter { all, pending, completed }
 
+// This widget shows daily tasks.
 class DailyTask extends StatefulWidget {
   const DailyTask({super.key});
 
+  // This function creates the state of this widget.
   @override
   State<DailyTask> createState() => _DailyTaskState();
 }
 
+// This class manages daily tasks.
 class _DailyTaskState extends State<DailyTask> {
   static const _boxName = 'tasks';
   static final _uuid = Uuid();
@@ -31,10 +37,13 @@ class _DailyTaskState extends State<DailyTask> {
   TaskPriority? _priorityFilter;
   _StatusFilter _statusFilter = _StatusFilter.all;
 
+  // This function returns the storage key of the selected day.
   String get _todayKey => dayKeyFor(_selectedDate);
 
+  // This function returns the tasks of the selected day.
   List<TaskItem> get _todayTasks => _allTasks[_todayKey] ?? [];
 
+  // This function lets you choose a day.
   Future<void> _pickDay() async {
     final picked = await showDatePicker(
       context: context,
@@ -45,18 +54,21 @@ class _DailyTaskState extends State<DailyTask> {
     if (picked != null) setState(() => _selectedDate = picked);
   }
 
+  // This function loads tasks when the screen opens.
   @override
   void initState() {
     super.initState();
     _load();
   }
 
+  // This function frees resources when the screen closes.
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
   }
 
+  // This function reads saved tasks.
   Future<void> _load() async {
     final raw = await StorageService.readMap(_boxName);
     final parsed = <String, List<TaskItem>>{};
@@ -86,6 +98,7 @@ class _DailyTaskState extends State<DailyTask> {
     if (needsMigrationSave) await _persist();
   }
 
+  // This function saves the tasks.
   Future<void> _persist() async {
     final payload = <String, dynamic>{
       for (final entry in _allTasks.entries)
@@ -95,6 +108,7 @@ class _DailyTaskState extends State<DailyTask> {
     await DailyReminderService.schedule();
   }
 
+  // This function updates the reminder of a task.
   Future<void> _syncReminder(TaskItem task) async {
     await NotificationService.instance.cancel(task.notificationId);
     if (!task.isDone && task.reminderAt != null) {
@@ -107,6 +121,7 @@ class _DailyTaskState extends State<DailyTask> {
     }
   }
 
+  // This function opens the form to add or edit a task.
   Future<void> _openTaskForm({TaskItem? existing}) async {
     final result = await showTaskFormSheet(
       context,
@@ -134,6 +149,7 @@ class _DailyTaskState extends State<DailyTask> {
     await _syncReminder(result);
   }
 
+  // This function marks a task done or not done.
   Future<void> _toggleTask(TaskItem task) async {
     final updated = task.copyWith(
       isDone: !task.isDone,
@@ -152,6 +168,7 @@ class _DailyTaskState extends State<DailyTask> {
     await _syncReminder(updated);
   }
 
+  // This function deletes a task.
   Future<void> _deleteTask(TaskItem task) async {
     setState(() {
       final list = List<TaskItem>.from(_allTasks[_todayKey] ?? []);
@@ -162,6 +179,7 @@ class _DailyTaskState extends State<DailyTask> {
     await NotificationService.instance.cancel(task.notificationId);
   }
 
+  // This function returns tasks that match the filter.
   List<TaskItem> get _filteredTasks {
     var tasks = List<TaskItem>.from(_todayTasks);
 
@@ -201,6 +219,7 @@ class _DailyTaskState extends State<DailyTask> {
     return tasks;
   }
 
+  // This function counts done, pending and weekly completion.
   ({int completed, int pending, double weeklyRate}) get _stats {
     final today = _todayTasks;
     final completed = today.where((t) => t.isDone).length;
@@ -218,7 +237,7 @@ class _DailyTaskState extends State<DailyTask> {
       final d = int.tryParse(parts[2]);
       if (y == null || m == null || d == null) return;
       final date = DateTime(y, m, d);
-      if (now.difference(date).inDays < 7 && !date.isAfter(now)) {
+      if (!date.isBefore(WeekUtils.startOfWeek(now)) && !date.isAfter(now)) {
         weeklyTotal += tasks.length;
         weeklyDone += tasks.where((t) => t.isDone).length;
       }
@@ -228,6 +247,7 @@ class _DailyTaskState extends State<DailyTask> {
     return (completed: completed, pending: pending, weeklyRate: rate);
   }
 
+  // This function returns the due date text.
   String _dueLabel(DateTime due) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -239,6 +259,7 @@ class _DailyTaskState extends State<DailyTask> {
     return '${due.day}/${due.month}';
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -452,6 +473,7 @@ class _DailyTaskState extends State<DailyTask> {
   }
 }
 
+// This widget shows one task.
 class _TaskTile extends StatelessWidget {
   final TaskItem task;
   final String? dueLabel;
@@ -467,6 +489,7 @@ class _TaskTile extends StatelessWidget {
     required this.onDelete,
   });
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -599,6 +622,7 @@ class _TaskTile extends StatelessWidget {
   }
 }
 
+// This widget shows a small label.
 class _Badge extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -606,6 +630,7 @@ class _Badge extends StatelessWidget {
 
   const _Badge({required this.icon, required this.label, required this.color});
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     return Container(

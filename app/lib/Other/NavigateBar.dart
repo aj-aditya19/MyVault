@@ -1,8 +1,10 @@
+// Bottom or side navigation between main sections.
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:app/core/widgets/pin_gate.dart';
 import 'package:app/core/utils/responsive.dart';
 
+// This class holds the data of one navigation item.
 class NavItemData {
   final IconData icon;
   final String label;
@@ -15,6 +17,7 @@ class NavItemData {
   });
 }
 
+// This widget shows the navigation bar.
 class Navigatebar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -25,6 +28,7 @@ class Navigatebar extends StatelessWidget {
     required this.onTap,
   });
 
+  // This function returns the icon for a navigation item.
   Widget _iconFor(NavItemData item, ColorScheme scheme) {
     final icon = Icon(item.icon);
     if (!item.locked) return icon;
@@ -35,6 +39,7 @@ class Navigatebar extends StatelessWidget {
     );
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     const List<NavItemData> _navItems = [

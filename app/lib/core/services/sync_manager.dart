@@ -1,3 +1,4 @@
+// Firebase login and cloud sync.
 import 'package:app/core/services/storage_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -5,7 +6,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:app/firebase_options.dart';
 
+// This class handles accounts and cloud data.
 class SyncManager {
+  // This private constructor stops the class from being created.
   SyncManager._();
 
   static final Connectivity _connectivity = Connectivity();
@@ -13,9 +16,12 @@ class SyncManager {
   static bool _initialized = false;
   static bool _firebaseReady = false;
 
+  // This function returns the Firebase login service.
   static FirebaseAuth get _auth => FirebaseAuth.instance;
+  // This function returns the Firebase database.
   static FirebaseFirestore get _firestore => FirebaseFirestore.instance;
 
+  // This function starts Firebase.
   static Future<void> initialize() async {
     if (_initialized) return;
 
@@ -45,6 +51,7 @@ class SyncManager {
     });
   }
 
+  // This function reports login and logout changes.
   static Stream<User?> authStateChanges() {
     if (!_firebaseReady) {
       return Stream<User?>.value(null);
@@ -52,6 +59,7 @@ class SyncManager {
     return _auth.authStateChanges();
   }
 
+  // This function helps you to log in.
   static Future<bool> signInWithEmailAndPassword(
     String email,
     String password,
@@ -76,6 +84,7 @@ class SyncManager {
     }
   }
 
+  // This function helps you to create an account.
   static Future<bool> createUserWithEmailAndPassword(
     String email,
     String password, {
@@ -131,6 +140,7 @@ class SyncManager {
   /// which anyone could pull back out of the compiled APK. Firebase handles
   /// the actual sending on its own servers, so no secret ever needs to live
   /// on the client.
+  // This function helps you to reset a forgotten password.
   static Future<bool> sendPasswordResetEmail(String email) async {
     if (!_firebaseReady) return false;
 
@@ -146,11 +156,13 @@ class SyncManager {
     }
   }
 
+  // This function helps you to sign out.
   static Future<void> signOut() async {
     if (!_firebaseReady) return;
     await _auth.signOut();
   }
 
+  // This function downloads all your cloud data.
   static Future<Map<String, Map<String, dynamic>>> getAllRemoteBoxes() async {
     if (!_initialized || currentUserId == null) {
       return {};
@@ -179,16 +191,19 @@ class SyncManager {
     }
   }
 
+  // This function returns the logged in user's id.
   static String? get currentUserId {
     if (!_firebaseReady) return null;
     return _auth.currentUser?.uid;
   }
 
+  // This function checks if you are logged in.
   static bool get isSignedIn {
     if (!_firebaseReady) return false;
     return _auth.currentUser != null;
   }
 
+  // This function syncs changes that are waiting.
   static Future<void> syncPendingChanges() async {
     if (!_initialized || currentUserId == null) return;
 
@@ -204,11 +219,13 @@ class SyncManager {
   /// changes (see the listener above) and app resume (see myapp.dart) —
   /// because the connectivity stream alone can miss a reconnect on some
   /// devices, which is what let offline edits sit unsynced before.
+  // This function syncs right away.
   static Future<void> forceSyncNow() async {
     if (!_firebaseReady || currentUserId == null) return;
     await syncPendingChanges();
   }
 
+  // This function wraps data with its update time and author.
   static Map<String, dynamic> createSyncEnvelope(
     dynamic value, {
     String? userId,
@@ -227,6 +244,7 @@ class SyncManager {
   /// envelope (e.g. during a full resync) — otherwise every sync stamps a
   /// fresh "now", which makes an untouched box look freshly edited and
   /// breaks last-write-wins comparisons against other devices.
+  // This function uploads one local box.
   static Future<void> syncLocalBox(
     String boxName,
     dynamic value, {
@@ -245,6 +263,7 @@ class SyncManager {
     await syncEnvelope(boxName, payload);
   }
 
+  // This function copies all cloud data to the device.
   static Future<void> pullAllRemoteBoxesToLocal() async {
     if (!_initialized || currentUserId == null) return;
 
@@ -267,6 +286,7 @@ class SyncManager {
     } catch (_) {}
   }
 
+  // This function downloads one cloud box.
   static Future<Map<String, dynamic>?> pullRemoteSnapshot(
     String boxName,
   ) async {
@@ -290,6 +310,7 @@ class SyncManager {
     }
   }
 
+  // This function downloads a box and merges it with local data.
   static Future<dynamic> pullAndMergeBox(
     String boxName,
     dynamic localValue,
@@ -302,6 +323,7 @@ class SyncManager {
     return merged;
   }
 
+  // This function decides which data wins when both changed.
   static dynamic resolveMerge(dynamic localValue, dynamic remoteValue) {
     if (localValue == null) return remoteValue;
     if (remoteValue == null) return localValue;
@@ -333,6 +355,7 @@ class SyncManager {
   /// this is fired in the background (see StorageService.write) but we
   /// still want it to fail fast and get retried by the next resync rather
   /// than leaking an unresolved Future indefinitely.
+  // This function uploads wrapped data.
   static Future<void> syncEnvelope(
     String boxName,
     Map<String, dynamic> envelope,
@@ -355,6 +378,7 @@ class SyncManager {
     }
   }
 
+  // This function reads the last update time.
   static int? _readUpdatedAt(dynamic value) {
     if (value is! Map) return null;
 

@@ -1,8 +1,10 @@
+// Accounts: total balance split into sectors.
 import 'package:app/Screens/Money/savings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:app/core/services/storage_service.dart';
 
+// This widget shows the accounts screen.
 class Account extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -12,10 +14,12 @@ class Account extends StatefulWidget {
     required this.onThemeModeChanged,
   });
 
+  // This function creates the state of this widget.
   @override
   State<Account> createState() => _AccountState();
 }
 
+// This class manages balances and sectors.
 class _AccountState extends State<Account> {
   double totalBalance = 1000;
 
@@ -23,12 +27,14 @@ class _AccountState extends State<Account> {
 
   static const String _boxName = 'account_data';
 
+  // This function loads account data when the screen opens.
   @override
   void initState() {
     super.initState();
     loadData();
   }
 
+  // This function saves the balance and sectors.
   Future<void> saveData() async {
     await StorageService.write(_boxName, {
       "balance": totalBalance,
@@ -36,6 +42,7 @@ class _AccountState extends State<Account> {
     });
   }
 
+  // This function loads the saved balance and sectors.
   Future<void> loadData() async {
     try {
       Map<String, dynamic> data = await StorageService.readMap(_boxName);
@@ -64,6 +71,7 @@ class _AccountState extends State<Account> {
     }
   }
 
+  // This function removes money from a sector and the total balance.
   void deductMoney(int index, double amount) {
     setState(() {
       transactions[index]["money_available"] -= amount;
@@ -73,6 +81,7 @@ class _AccountState extends State<Account> {
     saveData();
   }
 
+  // This function opens a popup to deduct money from a chosen sector.
   void showGlobalDeductionDialog() {
     if (transactions.isEmpty) return;
 
@@ -137,6 +146,7 @@ class _AccountState extends State<Account> {
     );
   }
 
+  // This function opens a popup to add or edit a sector.
   void showSectorDialog({int? index}) {
     TextEditingController nameController = TextEditingController();
     TextEditingController percentController = TextEditingController();
@@ -198,6 +208,7 @@ class _AccountState extends State<Account> {
     );
   }
 
+  // This function opens a popup with a sector's name and percentage.
   void addmoneytobudget({int? index}) {
     TextEditingController nameController = TextEditingController();
     TextEditingController percentController = TextEditingController();
@@ -259,6 +270,7 @@ class _AccountState extends State<Account> {
     );
   }
 
+  // This function deletes a sector.
   void removeSector(int index) {
     setState(() {
       transactions.removeAt(index);
@@ -266,6 +278,7 @@ class _AccountState extends State<Account> {
     saveData();
   }
 
+  // This function adds or removes money across sectors by percentage.
   void distributeMoney(int new_money, bool isAddMoney) {
     if (isAddMoney) {
       totalBalance += new_money;
@@ -282,6 +295,7 @@ class _AccountState extends State<Account> {
     }
   }
 
+  // This function opens a popup to change the total balance.
   void editTotalBalance() {
     TextEditingController new_amount = TextEditingController();
     bool isAddMode = true;
@@ -349,6 +363,7 @@ class _AccountState extends State<Account> {
     );
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

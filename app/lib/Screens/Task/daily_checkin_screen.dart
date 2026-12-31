@@ -1,14 +1,18 @@
+// Daily check-in form.
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:app/core/services/storage_service.dart';
 
+// This widget shows the daily check-in.
 class DailyCheckinScreen extends StatefulWidget {
   const DailyCheckinScreen({super.key});
 
+  // This function creates the state of this widget.
   @override
   State<DailyCheckinScreen> createState() => _DailyCheckinScreenState();
 }
 
+// This class manages the check-in data.
 class _DailyCheckinScreenState extends State<DailyCheckinScreen> {
   final TextEditingController _studyHoursController = TextEditingController();
   final TextEditingController _exerciseController = TextEditingController();
@@ -23,22 +27,26 @@ class _DailyCheckinScreenState extends State<DailyCheckinScreen> {
   static const String _checkinBox = 'daily_checkin';
   static const String _goalsBox = 'constant_goals';
 
+  // This function returns today's storage key.
   String get _today {
     final now = DateTime.now();
     return '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
   }
 
+  // This function loads the check-in when the screen opens.
   @override
   void initState() {
     super.initState();
     _loadData();
   }
 
+  // This function loads all check-in data.
   Future<void> _loadData() async {
     await _loadConstantGoals();
     await _loadCheckin();
   }
 
+  // This function reads your daily goals.
   Future<void> _loadConstantGoals() async {
     try {
       final decoded = await StorageService.readMap(_goalsBox);
@@ -53,6 +61,7 @@ class _DailyCheckinScreenState extends State<DailyCheckinScreen> {
     }
   }
 
+  // This function reads today's check-in.
   Future<void> _loadCheckin() async {
     try {
       Map<String, dynamic> allCheckins = await StorageService.readMap(
@@ -95,6 +104,7 @@ class _DailyCheckinScreenState extends State<DailyCheckinScreen> {
     } catch (_) {}
   }
 
+  // This function saves today's check-in.
   Future<void> _saveCheckin() async {
     _allCheckins[_today] = {
       'study_hours': double.tryParse(_studyHoursController.text.trim()) ?? 0,
@@ -114,6 +124,7 @@ class _DailyCheckinScreenState extends State<DailyCheckinScreen> {
     ).showSnackBar(const SnackBar(content: Text('Daily check-in saved.')));
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -208,12 +219,14 @@ class _DailyCheckinScreenState extends State<DailyCheckinScreen> {
   }
 }
 
+// This widget shows a titled card.
 class _SectionCard extends StatelessWidget {
   final String title;
   final Widget child;
 
   const _SectionCard({required this.title, required this.child});
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -245,6 +258,7 @@ class _SectionCard extends StatelessWidget {
   }
 }
 
+// This widget shows an input with a label.
 class _LabeledInput extends StatelessWidget {
   final String label;
   final String hint;
@@ -260,6 +274,7 @@ class _LabeledInput extends StatelessWidget {
     this.maxLines = 1,
   });
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     return TextField(

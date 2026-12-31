@@ -1,14 +1,16 @@
+// Quickly logs a detected payment into the current week.
+import 'package:app/core/utils/week_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:app/core/services/storage_service.dart';
 
+// This class records captured expenses.
 class ExpenseCaptureService {
+  // This private constructor stops the class from being created.
   ExpenseCaptureService._();
 
   static const String _boxName = 'weekly_money';
 
-  static int _currentWeekNumber(DateTime date) =>
-      ((date.difference(DateTime(date.year, 1, 1)).inDays) ~/ 7) + 1;
-
+  // This function asks you to confirm an expense.
   static Future<bool> promptExpenseConfirmation({
     required BuildContext context,
     required double amount,
@@ -86,19 +88,21 @@ class ExpenseCaptureService {
     return true;
   }
 
+  // This function adds an expense to the current Fri-Thu week.
   static Future<void> _logSpend({
     required double amount,
     required String description,
   }) async {
     final now = DateTime.now();
-    final weekNumber = _currentWeekNumber(now);
+    final weekNumber = WeekUtils.weekNumber(now);
 
     final weeks = await StorageService.readList(_boxName);
-    var index = weeks.indexWhere((w) => w['week_number'] == weekNumber);
+    var index = weeks.indexWhere((w) => WeekUtils.isSameMoneyWeek(w, now));
 
     Map<String, dynamic> week = index == -1
         ? {
             'week_number': weekNumber,
+            'week_year': WeekUtils.weekYear(now),
             'weekly_budget': 0,
             'sectors': [],
             'spending': [],

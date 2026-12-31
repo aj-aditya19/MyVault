@@ -1,8 +1,12 @@
+// Schedules daily reminders for tasks, money and schedule.
+import 'package:app/core/utils/week_utils.dart';
 import 'package:app/core/services/motivation_service.dart';
 import 'package:app/core/services/notification_service.dart';
 import 'package:app/core/services/storage_service.dart';
 
+// This class manages daily reminders.
 class DailyReminderService {
+  // This private constructor stops the class from being created.
   DailyReminderService._();
 
   static const int _taskBaseId = 910000;
@@ -23,6 +27,7 @@ class DailyReminderService {
     (20, 0),
   ];
 
+  // This function sets up all reminders for today.
   static Future<void> schedule() async {
     final notification = NotificationService.instance;
 
@@ -36,6 +41,7 @@ class DailyReminderService {
     await _syncSchedule(now);
   }
 
+  // This function reminds you about pending daily and weekly tasks.
   static Future<void> _syncTasks(DateTime now, String motivation) async {
     final tasks = await StorageService.readMap('tasks');
 
@@ -53,7 +59,7 @@ class DailyReminderService {
 
     final weeklyTasks = await StorageService.readMap('weekly_tasks');
 
-    final weekKey = _weeklyTaskKey(now);
+    final weekKey = WeekUtils.taskKey(now);
 
     final rawWeeklyTasks = weeklyTasks[weekKey];
 
@@ -96,15 +102,14 @@ class DailyReminderService {
     );
   }
 
+  // This function reminds you about this week's budget.
   static Future<void> _syncMoney(DateTime now, String motivation) async {
     final weeks = await StorageService.readList('weekly_money');
-
-    final weekNumber = _moneyWeekNumber(now);
 
     Map<String, dynamic>? currentWeek;
 
     for (final week in weeks) {
-      if (week['week_number'] == weekNumber) {
+      if (WeekUtils.isSameMoneyWeek(week, now)) {
         currentWeek = week;
         break;
       }
@@ -147,6 +152,7 @@ class DailyReminderService {
     );
   }
 
+  // This function reminds you about today's events.
   static Future<void> _syncSchedule(DateTime now) async {
     final events = await StorageService.readList('schedule_events');
 
@@ -219,6 +225,7 @@ class DailyReminderService {
     }
   }
 
+  // This function schedules a reminder at several times.
   static Future<void> _scheduleSlots({
     required int baseId,
     required List<(int, int)> times,
@@ -247,49 +254,28 @@ class DailyReminderService {
     }
   }
 
+  // This function cancels a group of reminders.
   static Future<void> _cancelSlots(int baseId, int count) async {
     for (var i = 0; i < count; i++) {
       await NotificationService.instance.cancel(baseId + i);
     }
   }
 
+  // This function cancels all daily reminders.
   static Future<void> cancelAll() async {
     await _cancelSlots(_taskBaseId, 10);
     await _cancelSlots(_moneyBaseId, 10);
     await _cancelSlots(_scheduleBaseId, 30);
   }
 
+  // This function returns the storage key of a date.
   static String _dateKey(DateTime date) {
     return '${date.year.toString().padLeft(4, '0')}-'
         '${date.month.toString().padLeft(2, '0')}-'
         '${date.day.toString().padLeft(2, '0')}';
   }
 
-  static String _weeklyTaskKey(DateTime date) {
-    final year = date.year;
-    final firstJan = DateTime(year, 1, 1);
-
-    final difference = (DateTime.thursday - firstJan.weekday) % 7;
-
-    final firstThursday = firstJan.add(Duration(days: difference));
-
-    int weekNumber;
-
-    if (date.isBefore(firstThursday)) {
-      weekNumber = 1;
-    } else {
-      final daysDiff = date.difference(firstThursday).inDays;
-
-      weekNumber = (daysDiff ~/ 7) + 1;
-    }
-
-    return 'Week-$weekNumber ($year)';
-  }
-
-  static int _moneyWeekNumber(DateTime date) {
-    return ((date.difference(DateTime(date.year, 1, 1)).inDays) ~/ 7) + 1;
-  }
-
+  // This function turns "HH:MM" text into a time.
   static _TimeValue? _parseTime(String? value) {
     if (value == null) return null;
 
@@ -310,6 +296,7 @@ class DailyReminderService {
   }
 }
 
+// This class holds an hour and a minute.
 class _TimeValue {
   final int hour;
   final int minute;

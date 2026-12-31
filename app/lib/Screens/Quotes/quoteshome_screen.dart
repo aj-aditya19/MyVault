@@ -1,14 +1,18 @@
+// Your saved quotes.
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:app/core/services/storage_service.dart';
 
+// This widget shows the quotes screen.
 class Quoteshome extends StatefulWidget {
   const Quoteshome({super.key});
 
+  // This function creates the state of this widget.
   @override
   State<Quoteshome> createState() => _QuoteshomeState();
 }
 
+// This class manages the quotes.
 class _QuoteshomeState extends State<Quoteshome> {
   final TextEditingController controller = TextEditingController();
   List<String> quotesList = [];
@@ -16,6 +20,7 @@ class _QuoteshomeState extends State<Quoteshome> {
 
   static const String _boxName = 'quotes_file';
 
+  // This function loads saved quotes.
   Future<void> inifile() async {
     List<dynamic> decoded = await StorageService.read<List<dynamic>>(
       _boxName,
@@ -40,22 +45,26 @@ class _QuoteshomeState extends State<Quoteshome> {
     });
   }
 
+  // This function saves the quotes.
   Future<void> saveQuotes() async {
     await StorageService.write(_boxName, quotesList);
   }
 
+  // This function loads quotes when the screen opens.
   @override
   void initState() {
     super.initState();
     inifile();
   }
 
+  // This function frees resources when the screen closes.
   @override
   void dispose() {
     controller.dispose();
     super.dispose();
   }
 
+  // This function opens the form to add or edit a quote.
   Future<void> _openQuoteForm({int? editIndex}) async {
     controller.text = editIndex != null ? quotesList[editIndex] : '';
     final scheme = Theme.of(context).colorScheme;
@@ -104,6 +113,7 @@ class _QuoteshomeState extends State<Quoteshome> {
     await saveQuotes();
   }
 
+  // This function asks before deleting a quote.
   Future<bool> _confirmDelete() async {
     final scheme = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
@@ -130,6 +140,7 @@ class _QuoteshomeState extends State<Quoteshome> {
     return confirmed ?? false;
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

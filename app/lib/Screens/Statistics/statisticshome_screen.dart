@@ -1,14 +1,19 @@
+// Weekly study hours chart. Weeks run Friday to Thursday.
+import 'package:app/core/utils/week_utils.dart';
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'package:app/core/services/storage_service.dart';
 
+// This widget shows the study statistics.
 class StatisticshomeScreen extends StatefulWidget {
   const StatisticshomeScreen({super.key});
 
+  // This function creates the state of this widget.
   @override
   State<StatisticshomeScreen> createState() => _StatisticshomeScreenState();
 }
 
+// This class manages the selected week and chart data.
 class _StatisticshomeScreenState extends State<StatisticshomeScreen> {
   bool _loading = true;
 
@@ -17,6 +22,7 @@ class _StatisticshomeScreenState extends State<StatisticshomeScreen> {
 
   late DateTime _currentWeekStart;
 
+  // This function starts on the current week and loads hours.
   @override
   void initState() {
     super.initState();
@@ -26,18 +32,13 @@ class _StatisticshomeScreenState extends State<StatisticshomeScreen> {
     _loadStudyHours();
   }
 
-  DateTime getStartOfWeek(DateTime date) {
-    final cleanDate = DateTime(date.year, date.month, date.day);
+  // This function returns the Friday of a week.
+  DateTime getStartOfWeek(DateTime date) => WeekUtils.startOfWeek(date);
 
-    int daysFromThursday = (cleanDate.weekday - DateTime.thursday + 7) % 7;
+  // This function returns the Thursday of a week.
+  DateTime getEndOfWeek(DateTime date) => WeekUtils.endOfWeek(date);
 
-    return cleanDate.subtract(Duration(days: daysFromThursday));
-  }
-
-  DateTime getEndOfWeek(DateTime date) {
-    return getStartOfWeek(date).add(const Duration(days: 6));
-  }
-
+  // This function reads study hours from daily check-ins.
   Future<void> _loadStudyHours() async {
     try {
       _allData = await StorageService.readMap('daily_checkin');
@@ -56,6 +57,7 @@ class _StatisticshomeScreenState extends State<StatisticshomeScreen> {
     }
   }
 
+  // This function prepares the 7 chart points of a week.
   List<_StudyPoint> getWeekPoints(
     DateTime weekStart,
     Map<String, dynamic> allData,
@@ -87,6 +89,7 @@ class _StatisticshomeScreenState extends State<StatisticshomeScreen> {
     return weekPoints;
   }
 
+  // This function returns the week's date range as text.
   String formatWeekRange() {
     final end = _currentWeekStart.add(const Duration(days: 6));
 
@@ -95,6 +98,7 @@ class _StatisticshomeScreenState extends State<StatisticshomeScreen> {
         '${end.day}/${end.month}';
   }
 
+  // This function shows the previous week.
   void previousWeek() {
     setState(() {
       _currentWeekStart = _currentWeekStart.subtract(const Duration(days: 7));
@@ -103,6 +107,7 @@ class _StatisticshomeScreenState extends State<StatisticshomeScreen> {
     });
   }
 
+  // This function shows the next week.
   void nextWeek() {
     setState(() {
       _currentWeekStart = _currentWeekStart.add(const Duration(days: 7));
@@ -111,6 +116,7 @@ class _StatisticshomeScreenState extends State<StatisticshomeScreen> {
     });
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -183,7 +189,7 @@ class _StatisticshomeScreenState extends State<StatisticshomeScreen> {
                       const SizedBox(height: 6),
 
                       Text(
-                        'Thursday to Wednesday',
+                        'Friday to Thursday',
                         style: TextStyle(color: scheme.onSurfaceVariant),
                       ),
 
@@ -229,6 +235,7 @@ class _StatisticshomeScreenState extends State<StatisticshomeScreen> {
   }
 }
 
+// This class holds the hours of one day.
 class _StudyPoint {
   final String rawDate;
   final String label;
@@ -241,12 +248,14 @@ class _StudyPoint {
   });
 }
 
+// This widget shows one statistic.
 class _StatCard extends StatelessWidget {
   final String title;
   final String value;
 
   const _StatCard({required this.title, required this.value});
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -285,12 +294,14 @@ class _StatCard extends StatelessWidget {
   }
 }
 
+// This widget shows the study line chart.
 class _StudyLineChart extends StatelessWidget {
   final List<_StudyPoint> points;
   final double maxY;
 
   const _StudyLineChart({required this.points, required this.maxY});
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -310,6 +321,7 @@ class _StudyLineChart extends StatelessWidget {
   }
 }
 
+// This class draws the line chart.
 class _StudyLineChartPainter extends CustomPainter {
   final List<_StudyPoint> points;
   final double maxY;
@@ -329,6 +341,7 @@ class _StudyLineChartPainter extends CustomPainter {
     required this.axisColor,
   });
 
+  // This function draws the grid, line and labels.
   @override
   void paint(Canvas canvas, Size size) {
     const leftPadding = 40.0;
@@ -445,6 +458,7 @@ class _StudyLineChartPainter extends CustomPainter {
     }
   }
 
+  // This function decides if the chart must be drawn again.
   @override
   bool shouldRepaint(covariant _StudyLineChartPainter oldDelegate) {
     return true;

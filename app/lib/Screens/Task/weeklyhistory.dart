@@ -1,22 +1,42 @@
+// History of weekly tasks.
+import 'package:app/core/utils/week_utils.dart';
+import 'package:app/core/widgets/range_selector.dart';
+import 'package:app/core/utils/date_range.dart';
 import 'package:flutter/material.dart';
 import 'package:app/core/services/storage_service.dart';
 
+// This widget shows past weeks of tasks.
 class Weeklyhistory extends StatefulWidget {
   const Weeklyhistory({super.key});
 
+  // This function creates the state of this widget.
   @override
   State<Weeklyhistory> createState() => _WeeklyhistoryState();
 }
 
+// This class manages the weekly history.
 class _WeeklyhistoryState extends State<Weeklyhistory> {
   Map<String, List<Map<String, dynamic>>> weeklyTasks = {};
 
+  // This function redraws the screen when the range changes.
+  void _onRange() => setState(() {});
+
+  // This function stops listening when the screen closes.
+  @override
+  void dispose() {
+    AppRange.selected.removeListener(_onRange);
+    super.dispose();
+  }
+
+  // This function loads history when the screen opens.
   @override
   void initState() {
     super.initState();
+    AppRange.selected.addListener(_onRange);
     loadHistory();
   }
 
+  // This function reads saved weekly tasks.
   Future<void> loadHistory() async {
     try {
       final decoded = await StorageService.readMap('weekly_tasks');
@@ -38,10 +58,19 @@ class _WeeklyhistoryState extends State<Weeklyhistory> {
     }
   }
 
+  // This function gives a number to sort weeks by year and week.
+  int _weekOrder(String key) {
+    final match = RegExp(r'Week-(\d+) \((\d+)\)').firstMatch(key);
+    if (match == null) return 0;
+    return int.parse(match.group(2)!) * 100 + int.parse(match.group(1)!);
+  }
+
+  // This function checks if all tasks of a week were done.
   bool isWeekPassed(List<Map<String, dynamic>> tasks) {
     return tasks.every((task) => task["isDone"] == true);
   }
 
+  // This function turns a week key into a date range.
   String formatWeeklyDate(String input) {
     try {
       final regex = RegExp(r'Week-(\d+) \((\d+)\)');
@@ -52,12 +81,14 @@ class _WeeklyhistoryState extends State<Weeklyhistory> {
       final weekNumber = int.parse(match.group(1)!);
       final year = int.parse(match.group(2)!);
 
-      final jan4 = DateTime(year, 1, 4);
-      final startOfWeek1 = jan4.subtract(Duration(days: jan4.weekday - 1));
-
-      final startDate = startOfWeek1.add(Duration(days: (weekNumber - 1) * 7));
-
-      final endDate = startDate.add(const Duration(days: 6));
+      // Weeks from 2027 run Friday to Thursday. Older records keep the
+      // Thursday-based dates they were saved with.
+      final startDate = WeekUtils.startOfWeekNumber(year, weekNumber);
+      final endDate = DateTime(
+        startDate.year,
+        startDate.month,
+        startDate.day + 6,
+      );
 
       const months = [
         "Jan",
@@ -83,21 +114,25 @@ class _WeeklyhistoryState extends State<Weeklyhistory> {
     }
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final entries = weeklyTasks.entries.toList()
-      ..sort((a, b) => b.key.compareTo(a.key));
-    int total_weeks = weeklyTasks.length;
-    int total_weeks_pass = weeklyTasks.values
-        .where((tasks) => isWeekPassed(tasks))
+    final entries = weeklyTasks.entries
+        .where((e) => AppRange.selected.value.containsWeekKey(e.key))
+        .toList()
+      ..sort((a, b) => _weekOrder(b.key).compareTo(_weekOrder(a.key)));
+    int total_weeks = entries.length;
+    int total_weeks_pass = entries
+        .where((e) => isWeekPassed(e.value))
         .length;
     return Scaffold(
       appBar: AppBar(
         title: const Text("Weekly Tasks History"),
+        actions: const [RangeSelector()],
         backgroundColor: Colors.transparent,
       ),
-      body: weeklyTasks.isEmpty
+      body: entries.isEmpty
           ? const Center(child: Text("No history available"))
           : Column(
               children: [
@@ -130,7 +165,7 @@ class _WeeklyhistoryState extends State<Weeklyhistory> {
                 Expanded(
                   child: ListView.builder(
                     padding: const EdgeInsets.all(12),
-                    itemCount: weeklyTasks.length,
+                    itemCount: entries.length,
                     itemBuilder: (context, index) {
                       final entry = entries[index];
                       final week = entry.key;

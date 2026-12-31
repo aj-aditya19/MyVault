@@ -1,3 +1,4 @@
+import 'package:app/core/utils/week_utils.dart';
 import 'package:app/Screens/Task/weeklyhistory.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
@@ -18,26 +19,8 @@ class _WeeklyTaskState extends State<WeeklyTask> {
 
   static const String _boxName = 'weekly_tasks';
 
-  String get currentWeekKey {
-    DateTime now = DateTime.now();
-    int year = now.year;
-
-    DateTime firstJan = DateTime(year, 1, 1);
-
-    int difference = (DateTime.thursday - firstJan.weekday) % 7;
-    DateTime firstThursday = firstJan.add(Duration(days: difference));
-
-    int weekNumber;
-
-    if (now.isBefore(firstThursday)) {
-      weekNumber = 1;
-    } else {
-      int daysDiff = now.difference(firstThursday).inDays;
-      weekNumber = (daysDiff ~/ 7) + 1;
-    }
-
-    return "Week-$weekNumber ($year)";
-  }
+  // Uses the centralized test date.
+  String get currentWeekKey => WeekUtils.taskKey(WeekUtils.now);
 
   List<Map<String, dynamic>> get currentWeekTasks {
     return allWeeklyTasks[currentWeekKey] ?? [];
@@ -51,11 +34,14 @@ class _WeeklyTaskState extends State<WeeklyTask> {
       final legacy = await StorageService.readLegacyPath(
         '${dir.path}/MyVault/weekly_tasks.txt',
       );
+
       if (legacy is Map && legacy.isNotEmpty) {
         decoded = Map<String, dynamic>.from(legacy);
         await StorageService.write(_boxName, decoded);
       }
     }
+
+    if (!mounted) return;
 
     setState(() {
       allWeeklyTasks = decoded.map<String, List<Map<String, dynamic>>>(
@@ -73,7 +59,6 @@ class _WeeklyTaskState extends State<WeeklyTask> {
 
   Future<void> saveTasks() async {
     await StorageService.write(_boxName, allWeeklyTasks);
-
     await DailyReminderService.schedule();
   }
 
@@ -114,16 +99,21 @@ class _WeeklyTaskState extends State<WeeklyTask> {
   }
 
   @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final now = DateTime.now();
 
-    final weekNumber =
-        ((now.difference(DateTime(now.year, 1, 1)).inDays) / 7).floor() + 1;
+    // IMPORTANT: Uses test date instead of actual system date.
+    final now = WeekUtils.now;
 
-    final daysFromThursday = (now.weekday - DateTime.thursday + 7) % 7;
-    final startOfWeek = now.subtract(Duration(days: daysFromThursday));
-    final endOfWeek = startOfWeek.add(const Duration(days: 6));
+    final weekNumber = WeekUtils.weekNumber(now);
+    final startOfWeek = WeekUtils.startOfWeek(now);
+    final endOfWeek = WeekUtils.endOfWeek(now);
 
     String formatDate(DateTime date) {
       return "${date.day}/${date.month}";
@@ -171,8 +161,8 @@ class _WeeklyTaskState extends State<WeeklyTask> {
             ],
           ),
 
-          Divider(height: 20, thickness: 2),
-          SizedBox(height: 10),
+          const Divider(height: 20, thickness: 2),
+          const SizedBox(height: 10),
 
           Wrap(
             spacing: 10,
@@ -193,7 +183,9 @@ class _WeeklyTaskState extends State<WeeklyTask> {
               ),
             ],
           ),
+
           const SizedBox(height: 20),
+
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
@@ -222,9 +214,9 @@ class _WeeklyTaskState extends State<WeeklyTask> {
             ),
           ),
 
-          SizedBox(height: 10),
-          Divider(height: 20, thickness: 2),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
+          const Divider(height: 20, thickness: 2),
+          const SizedBox(height: 10),
 
           Expanded(
             child: ListView.builder(

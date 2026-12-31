@@ -1,12 +1,16 @@
+// Popup to add a project idea.
 import 'package:flutter/material.dart';
 
+// This widget shows the add project popup.
 class AddProjectPopup extends StatefulWidget {
   const AddProjectPopup({super.key});
 
+  // This function creates the state of this widget.
   @override
   State<AddProjectPopup> createState() => _AddProjectPopupState();
 }
 
+// This class manages the add project form.
 class _AddProjectPopupState extends State<AddProjectPopup> {
   final nameController = TextEditingController();
   final descController = TextEditingController();
@@ -14,6 +18,7 @@ class _AddProjectPopupState extends State<AddProjectPopup> {
   final startDateController = TextEditingController();
   final endDateController = TextEditingController();
 
+  // This function styles the input fields.
   InputDecoration _fieldDecoration(ColorScheme scheme, String label) {
     return InputDecoration(
       labelText: label,
@@ -39,6 +44,7 @@ class _AddProjectPopupState extends State<AddProjectPopup> {
     );
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

@@ -1,8 +1,11 @@
+// Home of the task section.
+import 'package:app/core/widgets/section_summary.dart';
 import 'package:app/Other/section_tabs.dart';
 import 'package:app/Screens/Task/daily.dart';
 import 'package:app/Screens/Task/weekly.dart';
 import 'package:flutter/material.dart';
 
+// This widget switches between daily and weekly tasks.
 class Taskhome extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -12,21 +15,25 @@ class Taskhome extends StatefulWidget {
     required this.onThemeModeChanged,
   });
 
+  // This function creates the state of this widget.
   @override
   State<Taskhome> createState() => _TaskhomeState();
 }
 
+// This class keeps the selected task tab.
 class _TaskhomeState extends State<Taskhome> {
   int selectedIndex = 0;
 
   late final List<Widget> taskScreens = const [DailyTask(), WeeklyTask()];
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(8),
       child: Column(
         children: [
+          const SectionSummary(section: SummarySection.task),
           SectionTabs(
             labels: const ["Daily", "Weekly"],
             icons: const [

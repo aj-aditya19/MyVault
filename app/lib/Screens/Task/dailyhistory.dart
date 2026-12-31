@@ -1,25 +1,44 @@
+// History of daily tasks.
+import 'package:app/core/widgets/range_selector.dart';
+import 'package:app/core/utils/date_range.dart';
 import 'package:app/core/models/task_model.dart';
 import 'package:app/core/services/storage_service.dart';
 import 'package:app/Screens/Task/task_form_sheet.dart';
 import 'package:flutter/material.dart';
 
+// This widget shows past daily tasks.
 class Dailyhistory extends StatefulWidget {
   const Dailyhistory({super.key});
 
+  // This function creates the state of this widget.
   @override
   State<Dailyhistory> createState() => _DailyhistoryState();
 }
 
+// This class manages the task history.
 class _DailyhistoryState extends State<Dailyhistory> {
   Map<String, List<TaskItem>> dailyTasks = {};
   bool _loading = true;
 
+  // This function redraws the screen when the range changes.
+  void _onRange() => setState(() {});
+
+  // This function stops listening when the screen closes.
+  @override
+  void dispose() {
+    AppRange.selected.removeListener(_onRange);
+    super.dispose();
+  }
+
+  // This function loads history when the screen opens.
   @override
   void initState() {
     super.initState();
+    AppRange.selected.addListener(_onRange);
     loadHistory();
   }
 
+  // This function reads saved tasks.
   Future<void> loadHistory() async {
     final raw = await StorageService.readMap('tasks');
     final parsed = <String, List<TaskItem>>{};
@@ -44,11 +63,13 @@ class _DailyhistoryState extends State<Dailyhistory> {
     });
   }
 
+  // This function checks if all tasks of a day were done.
   bool isPass(List<TaskItem> tasks) {
     if (tasks.isEmpty) return false;
     return tasks.every((task) => task.isDone);
   }
 
+  // This function helps you to edit an old task.
   Future<void> _editTask(String dayKey, TaskItem task) async {
     final updated = await showTaskFormSheet(
       context,
@@ -69,6 +90,13 @@ class _DailyhistoryState extends State<Dailyhistory> {
     if (mounted) setState(() {});
   }
 
+  // This function turns a day key into a date for sorting.
+  DateTime _date(String key) {
+    final p = key.split('-').map((x) => int.tryParse(x) ?? 0).toList();
+    return p.length == 3 ? DateTime(p[0], p[1], p[2]) : DateTime(0);
+  }
+
+  // This function turns a date key into readable text.
   String formatDate(String rawDate) {
     try {
       final parts = rawDate.split("-");
@@ -100,6 +128,7 @@ class _DailyhistoryState extends State<Dailyhistory> {
     }
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -108,14 +137,17 @@ class _DailyhistoryState extends State<Dailyhistory> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    final entries = dailyTasks.entries.toList()
-      ..sort((a, b) => b.key.compareTo(a.key));
+    final entries = dailyTasks.entries
+        .where((e) => AppRange.selected.value.containsKey(e.key))
+        .toList()
+      ..sort((a, b) => _date(b.key).compareTo(_date(a.key)));
     int totalDays = entries.length;
     int totalDaysPass = entries.where((entry) => isPass(entry.value)).length;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text("Daily Tasks History"),
+        actions: const [RangeSelector()],
         backgroundColor: Colors.transparent,
       ),
       body: entries.isEmpty

@@ -1,3 +1,5 @@
+// Encrypted local storage with cloud sync.
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -6,8 +8,13 @@ import 'package:app/core/services/sync_manager.dart';
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:path_provider/path_provider.dart';
 
+// This class saves and reads app data.
 class StorageService {
+  // This private constructor stops the class from being created.
   StorageService._();
+
+  // This value goes up whenever data changes, so totals can refresh.
+  static final ValueNotifier<int> revision = ValueNotifier(0);
 
   static final encrypt.Key _key = encrypt.Key.fromUtf8(
     'my 32 length key................',
@@ -16,6 +23,7 @@ class StorageService {
     encrypt.AES(_key),
   );
 
+  // This function encrypts text before saving.
   static String encryptData(String data) {
     final iv = encrypt.IV.fromSecureRandom(16);
     final encrypted = _encrypter.encrypt(data, iv: iv);
@@ -23,6 +31,7 @@ class StorageService {
     return base64Encode(combined);
   }
 
+  // This function decrypts saved text.
   static String decryptData(String base64Data) {
     final combined = base64Decode(base64Data);
     final iv = encrypt.IV(combined.sublist(0, 16));
@@ -31,6 +40,7 @@ class StorageService {
     return _encrypter.decrypt(encrypted, iv: iv);
   }
 
+  // This function returns the file of a data box.
   static Future<File> _fileFor(String boxName) async {
     final dir = await getApplicationDocumentsDirectory();
     final myVaultDir = Directory('${dir.path}/MyVault');
@@ -38,6 +48,7 @@ class StorageService {
     return File('${myVaultDir.path}/$boxName.box.txt');
   }
 
+  // This function extracts the value from the saved format.
   static dynamic normalizeStoredValue(
     dynamic decoded, {
     required dynamic fallback,
@@ -59,6 +70,7 @@ class StorageService {
     return fallback;
   }
 
+  // This function reads a data box, or returns the fallback.
   static Future<T> read<T>(String boxName, T fallback) async {
     try {
       final file = await _fileFor(boxName);
@@ -144,6 +156,7 @@ class StorageService {
     }
   }
 
+  // This function saves cloud data on the device.
   static Future<void> saveRemoteBox(
     String boxName,
     Map<String, dynamic> envelope,
@@ -163,9 +176,11 @@ class StorageService {
       };
 
       await file.writeAsString(encryptData(jsonEncode(localEnvelope)));
+      revision.value++;
     } catch (_) {}
   }
 
+  // This function returns when data was last changed.
   static int _updatedAtOf(Map<String, dynamic> envelope) {
     final value = envelope['updatedAt'];
 
@@ -176,6 +191,7 @@ class StorageService {
     return 0;
   }
 
+  // This function saves data only on the device.
   static Future<void> _writeLocalOnly(
     String boxName,
     dynamic value, {
@@ -193,6 +209,7 @@ class StorageService {
     await file.writeAsString(encryptData(jsonEncode(envelope)));
   }
 
+  // This function saves data on the device and syncs it.
   static Future<void> write(String boxName, dynamic value) async {
     final file = await _fileFor(boxName);
     if (!await file.exists()) {
@@ -207,6 +224,7 @@ class StorageService {
     // Local save always happens first and completes instantly, offline or
     // not — this is the source of truth the UI reads back immediately.
     await file.writeAsString(encryptData(jsonEncode(envelope)));
+    revision.value++;
 
     // Push to the cloud in the background WITHOUT awaiting it. While
     // offline, Firestore keeps a `set()` call's Future pending until it
@@ -227,6 +245,7 @@ class StorageService {
     );
   }
 
+  // This function uploads all local data.
   static Future<void> syncAllLocalBoxesToCloud() async {
     if (!SyncManager.isSignedIn) return;
 
@@ -288,6 +307,7 @@ class StorageService {
   /// Used on logout: the account's data stays safe on the server, it's just
   /// wiped from this device until the user signs back in and `syncAllBoxes`
   /// pulls it down again.
+  // This function deletes all local data.
   static Future<void> clearAllLocalBoxes() async {
     try {
       final dir = await getApplicationDocumentsDirectory();
@@ -306,6 +326,7 @@ class StorageService {
     } catch (_) {}
   }
 
+  // This function syncs device and cloud data both ways.
   static Future<void> syncAllBoxes() async {
     if (!SyncManager.isSignedIn) return;
 
@@ -322,6 +343,7 @@ class StorageService {
     }
   }
 
+  // This function combines one cloud box with the local one.
   static Future<void> _mergeRemoteBox(
     String boxName,
     Map<String, dynamic> remoteEnvelope,
@@ -361,6 +383,7 @@ class StorageService {
     } catch (_) {}
   }
 
+  // This function reads a data box as a list.
   static Future<List<Map<String, dynamic>>> readList(String boxName) async {
     final raw = await read<dynamic>(boxName, <dynamic>[]);
     if (raw is! List) return [];
@@ -370,12 +393,14 @@ class StorageService {
         .toList();
   }
 
+  // This function reads a data box as a map.
   static Future<Map<String, dynamic>> readMap(String boxName) async {
     final raw = await read<dynamic>(boxName, <String, dynamic>{});
     if (raw is! Map) return {};
     return Map<String, dynamic>.from(raw);
   }
 
+  // This function reads an old file by name.
   static Future<dynamic> readLegacyFile(String fileName) async {
     try {
       final dir = await getApplicationDocumentsDirectory();
@@ -393,6 +418,7 @@ class StorageService {
     }
   }
 
+  // This function reads an old file by full path.
   static Future<dynamic> readLegacyPath(String fullPath) async {
     try {
       final file = File(fullPath);

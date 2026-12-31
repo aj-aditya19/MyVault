@@ -1,7 +1,9 @@
+// Login and sign up screen.
 import 'package:app/core/services/storage_service.dart';
 import 'package:app/core/services/sync_manager.dart';
 import 'package:flutter/material.dart';
 
+// This widget shows the login and sign up screen.
 class AuthScreen extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -18,10 +20,12 @@ class AuthScreen extends StatefulWidget {
     this.onSkip,
   });
 
+  // This function creates the state of this widget.
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
 
+// This class manages the login form.
 class _AuthScreenState extends State<AuthScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
@@ -34,6 +38,7 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _isCreateAccount = false;
   bool _isLoading = false;
 
+  // This function frees the text controllers when the screen closes.
   @override
   void dispose() {
     _nameController.dispose();
@@ -45,6 +50,7 @@ class _AuthScreenState extends State<AuthScreen> {
     super.dispose();
   }
 
+  // This function helps you to log in or create an account.
   Future<void> _submit() async {
     final valid = _formKey.currentState?.validate() ?? false;
     if (!valid || _isLoading) return;
@@ -102,6 +108,7 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  // This function helps you to reset a forgotten password.
   Future<void> _openForgotPasswordDialog() async {
     _resetEmailController.text = _emailController.text.trim();
     final dialogFormKey = GlobalKey<FormState>();
@@ -170,6 +177,7 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  // This function continues into the app without an account.
   Future<void> _skipForNow() async {
     if (widget.onSkip != null) {
       await widget.onSkip!();
@@ -179,12 +187,14 @@ class _AuthScreenState extends State<AuthScreen> {
     Navigator.of(context).maybePop(false);
   }
 
+  // This function picks the next theme.
   ThemeMode _nextThemeMode() {
     return widget.themeMode == ThemeMode.dark
         ? ThemeMode.light
         : ThemeMode.dark;
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     return Scaffold(

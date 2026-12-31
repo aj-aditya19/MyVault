@@ -1,7 +1,9 @@
+// PIN screens that protect private sections.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/pin_service.dart';
 
+// This function asks for the PIN before opening a section.
 Future<bool> ensureSectionUnlocked(
   BuildContext context, {
   required String sectionName,
@@ -32,6 +34,7 @@ Future<bool> ensureSectionUnlocked(
   return unlocked == true;
 }
 
+// This widget shows the entered PIN digits as dots.
 class _PinDots extends StatelessWidget {
   final int length;
   final int filled;
@@ -43,6 +46,7 @@ class _PinDots extends StatelessWidget {
     required this.color,
   });
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -64,6 +68,7 @@ class _PinDots extends StatelessWidget {
   }
 }
 
+// This widget shows the number keypad.
 class _Keypad extends StatelessWidget {
   final ValueChanged<String> onDigit;
   final VoidCallback onBackspace;
@@ -75,6 +80,7 @@ class _Keypad extends StatelessWidget {
     this.onBiometric,
   });
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -109,6 +115,7 @@ class _Keypad extends StatelessWidget {
       );
     }
 
+    // This function builds one keypad row.
     Widget row(List<Widget> children) =>
         Row(mainAxisAlignment: MainAxisAlignment.center, children: children);
 
@@ -151,14 +158,17 @@ class _Keypad extends StatelessWidget {
   }
 }
 
+// This widget shows the PIN entry screen.
 class PinEntryScreen extends StatefulWidget {
   final String sectionName;
   const PinEntryScreen({super.key, required this.sectionName});
 
+  // This function creates the state of this widget.
   @override
   State<PinEntryScreen> createState() => _PinEntryScreenState();
 }
 
+// This class manages PIN entry.
 class _PinEntryScreenState extends State<PinEntryScreen> {
   static const int _pinLength = 4;
   String _entered = '';
@@ -167,12 +177,14 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
   bool _checking = false;
   bool _biometricAttempted = false;
 
+  // This function checks biometrics when the screen opens.
   @override
   void initState() {
     super.initState();
     _checkBiometric();
   }
 
+  // This function checks if biometric unlock can be used.
   Future<void> _checkBiometric() async {
     try {
       final pinService = context.read<PinService>();
@@ -193,6 +205,7 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
     }
   }
 
+  // This function tries fingerprint or face unlock.
   Future<void> _tryBiometric() async {
     if (_checking) return;
     
@@ -223,6 +236,7 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
     }
   }
 
+  // This function adds a digit to the PIN.
   void _onDigit(String digit) {
     if (_entered.length >= _pinLength || _checking) return;
     setState(() {
@@ -232,11 +246,13 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
     if (_entered.length == _pinLength) _submit();
   }
 
+  // This function removes the last digit.
   void _onBackspace() {
     if (_entered.isEmpty) return;
     setState(() => _entered = _entered.substring(0, _entered.length - 1));
   }
 
+  // This function checks the entered PIN.
   Future<void> _submit() async {
     setState(() => _checking = true);
     final pinService = context.read<PinService>();
@@ -253,6 +269,7 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
     }
   }
 
+  // This function helps you to reset a forgotten PIN.
   Future<void> _forgotPin() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -288,6 +305,7 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
     Navigator.of(context).pop(created == true);
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -359,14 +377,17 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
   }
 }
 
+// This widget shows the create PIN screen.
 class PinSetupScreen extends StatefulWidget {
   final String sectionName;
   const PinSetupScreen({super.key, required this.sectionName});
 
+  // This function creates the state of this widget.
   @override
   State<PinSetupScreen> createState() => _PinSetupScreenState();
 }
 
+// This class manages PIN creation.
 class _PinSetupScreenState extends State<PinSetupScreen> {
   static const int _pinLength = 4;
   String _first = '';
@@ -374,6 +395,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
   bool _confirming = false;
   String? _error;
 
+  // This function adds a digit to the PIN.
   void _onDigit(String digit) {
     if (_entered.length >= _pinLength) return;
     setState(() {
@@ -383,11 +405,13 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
     if (_entered.length == _pinLength) _handleComplete();
   }
 
+  // This function removes the last digit.
   void _onBackspace() {
     if (_entered.isEmpty) return;
     setState(() => _entered = _entered.substring(0, _entered.length - 1));
   }
 
+  // This function confirms and saves the new PIN.
   Future<void> _handleComplete() async {
     if (!_confirming) {
       setState(() {
@@ -443,6 +467,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
     }
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

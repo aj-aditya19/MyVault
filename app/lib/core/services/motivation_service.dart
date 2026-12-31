@@ -1,10 +1,13 @@
+// Motivation messages used in reminders.
 import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+// This class provides motivation messages.
 class MotivationService {
+  // This private constructor stops the class from being created.
   MotivationService._();
 
   static const String _assetPath = 'assets/data/motivation_messages.json';
@@ -16,6 +19,7 @@ class MotivationService {
   static List<String>? _cache;
   static final Random _random = Random();
 
+  // This function loads the messages.
   static Future<List<String>> _loadMessages() async {
     if (_cache != null) return _cache!;
 
@@ -36,10 +40,12 @@ class MotivationService {
     return _cache!;
   }
 
+  // This function returns a random message.
   static Future<String> getRandomMessage() async {
     final messages = await _loadMessages();
     return messages[_random.nextInt(messages.length)];
   }
 
+  // This function forgets the loaded messages.
   static void clearCache() => _cache = null;
 }

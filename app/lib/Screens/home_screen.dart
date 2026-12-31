@@ -1,3 +1,4 @@
+// Main screen that holds all sections.
 import 'package:app/Other/AppBar.dart';
 import 'package:app/Other/Drawer.dart';
 import 'package:app/Other/NavigateBar.dart';
@@ -9,6 +10,7 @@ import 'package:app/Screens/Task/taskhome_screen.dart';
 import 'package:app/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 
+// This widget shows the main screen.
 class HomeScreen extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -23,14 +25,17 @@ class HomeScreen extends StatefulWidget {
     required this.onLoginRequested,
   });
 
+  // This function creates the state of this widget.
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
+// This class keeps the selected section.
 class _HomeScreenState extends State<HomeScreen> {
   int selectedIndex = 0;
   int _dashboardTick = 0;
 
+  // This function switches to another section.
   void _goToTab(int index) {
     setState(() {
       if (index == 0 && selectedIndex != 0) {
@@ -40,6 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  // This function returns the screen of each section.
   List<Widget> get screens => [
     DashboardScreen(key: ValueKey('dash-$_dashboardTick'), onOpenTab: _goToTab),
     Taskhome(
@@ -53,6 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final useSideNav = Responsive.useSideNav(context);

@@ -1,16 +1,21 @@
+// Schedule with week, day and month views. Weeks run Friday to Thursday.
+import 'package:app/core/utils/week_utils.dart';
 import 'package:flutter/material.dart';
 
 import 'package:app/core/models/schedule_event_model.dart';
 import 'package:app/core/services/daily_reminder_service.dart';
 import 'package:app/core/services/storage_service.dart';
 
+// This widget shows the schedule.
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key});
 
+  // This function creates the state of this widget.
   @override
   State<ScheduleScreen> createState() => _ScheduleScreenState();
 }
 
+// This class manages events and views.
 class _ScheduleScreenState extends State<ScheduleScreen> {
   static const String _boxName = 'schedule_events';
   static const List<String> _monthNames = [
@@ -44,19 +49,20 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   DateTime _selectedDate = _startOfDay(DateTime.now());
   DateTime _anchor = _startOfDay(DateTime.now());
 
+  // This function loads events when the screen opens.
   @override
   void initState() {
     super.initState();
     _load();
   }
 
+  // This function removes the time part of a date.
   static DateTime _startOfDay(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  static DateTime _mondayOf(DateTime d) =>
-      _startOfDay(d).subtract(Duration(days: d.weekday - 1));
-
+  // This function returns today's date.
   DateTime get _today => _startOfDay(DateTime.now());
 
+  // This function reads saved events.
   Future<void> _load() async {
     final raw = await StorageService.readList(_boxName);
     final events =
@@ -71,6 +77,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     });
   }
 
+  // This function saves the events.
   Future<void> _persist() async {
     _events.sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
     await StorageService.write(
@@ -80,12 +87,14 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     await DailyReminderService.schedule();
   }
 
+  // This function returns the events of one day.
   List<ScheduleEvent> _eventsOn(DateTime day) {
     final key = scheduleDateKey(day);
     return _events.where((e) => scheduleDateKey(e.date) == key).toList()
       ..sort((a, b) => a.startMinutes.compareTo(b.startMinutes));
   }
 
+  // This function tells the current status of an event.
   String _eventStatus(ScheduleEvent e) {
     if (e.isDone) return 'Completed';
     final now = DateTime.now();
@@ -96,6 +105,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     return 'Upcoming';
   }
 
+  // This function returns the color for a status.
   Color _statusColor(String status, ColorScheme scheme) {
     switch (status) {
       case 'Completed':
@@ -109,6 +119,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     }
   }
 
+  // This function marks an event done or not done.
   Future<void> _toggleDone(String id) async {
     final index = _events.indexWhere((e) => e.id == id);
     if (index == -1) return;
@@ -116,11 +127,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     await _persist();
   }
 
+  // This function deletes an event.
   Future<void> _deleteEvent(String id) async {
     setState(() => _events.removeWhere((e) => e.id == id));
     await _persist();
   }
 
+  // This function opens the form to add or edit an event.
   Future<void> _openEventForm({
     ScheduleEvent? existing,
     DateTime? defaultDate,
@@ -140,6 +153,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         final scheme = Theme.of(dialogContext).colorScheme;
         return StatefulBuilder(
           builder: (dialogContext, setDialogState) {
+            // This function lets you choose the event date.
             Future<void> pickDate() async {
               final picked = await showDatePicker(
                 context: dialogContext,
@@ -150,6 +164,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               if (picked != null) setDialogState(() => date = picked);
             }
 
+            // This function lets you choose the start time.
             Future<void> pickStart() async {
               final picked = await showTimePicker(
                 context: dialogContext,
@@ -158,6 +173,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               if (picked != null) setDialogState(() => start = picked);
             }
 
+            // This function lets you choose the end time.
             Future<void> pickEnd() async {
               final picked = await showTimePicker(
                 context: dialogContext,
@@ -317,6 +333,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     await _persist();
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -348,16 +365,18 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     );
   }
 
+  // This function returns the title of the period being viewed.
   String _navLabel() {
     if (_viewMode == 'week') {
-      final monday = _mondayOf(_anchor);
-      return '${_monthNames[monday.month - 1]} ${monday.year}';
+      final weekStart = WeekUtils.startOfWeek(_anchor);
+      return '${_monthNames[weekStart.month - 1]} ${weekStart.year}';
     } else if (_viewMode == 'day') {
       return '${_monthNames[_selectedDate.month - 1]} ${_selectedDate.day}, ${_selectedDate.year}';
     }
     return '${_monthNames[_anchor.month - 1]} ${_anchor.year}';
   }
 
+  // This function builds the previous and next buttons.
   Widget _buildNavRow(ColorScheme scheme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -402,6 +421,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     );
   }
 
+  // This function moves to the previous or next day, week or month.
   void _shiftAnchor(int direction) {
     if (_viewMode == 'week') {
       _anchor = _anchor.add(Duration(days: 7 * direction));
@@ -413,11 +433,16 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     }
   }
 
+  // This function returns the 7 days (Fri-Thu) of a week.
   List<DateTime> _weekDaysFor(DateTime anchor) {
-    final monday = _mondayOf(anchor);
-    return List.generate(7, (i) => monday.add(Duration(days: i)));
+    final start = WeekUtils.startOfWeek(anchor);
+    return List.generate(
+      7,
+      (i) => DateTime(start.year, start.month, start.day + i),
+    );
   }
 
+  // This function shows the view you selected.
   Widget _buildBody(ColorScheme scheme) {
     switch (_viewMode) {
       case 'week':
@@ -430,6 +455,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     }
   }
 
+  // This function builds the week view.
   Widget _buildWeekList(ColorScheme scheme) {
     final days = _weekDaysFor(_anchor);
     return ListView.separated(
@@ -544,17 +570,19 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     );
   }
 
+  // This function builds the month calendar, starting each row on Friday.
   Widget _buildMonthGrid(ColorScheme scheme) {
     final firstOfMonth = DateTime(_anchor.year, _anchor.month, 1);
     final lastOfMonth = DateTime(_anchor.year, _anchor.month + 1, 0);
-    final leadingBlanks = firstOfMonth.weekday - 1;
+    final leadingBlanks = WeekUtils.daysElapsed(firstOfMonth) - 1;
     final totalCells = leadingBlanks + lastOfMonth.day;
     final rows = (totalCells / 7).ceil();
 
     return Column(
       children: [
         Row(
-          children: _weekdayShort
+          children: _weekDaysFor(firstOfMonth)
+              .map((date) => _weekdayShort[date.weekday - 1])
               .map(
                 (d) => Expanded(
                   child: Center(
@@ -651,6 +679,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     );
   }
 
+  // This function builds the day view.
   Widget _buildDayAgenda(ColorScheme scheme) {
     final weekDays = _weekDaysFor(_selectedDate);
     final dayEvents = _eventsOn(_selectedDate);
@@ -821,6 +850,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     );
   }
 
+  // This function builds one event card.
   Widget _eventTile(ColorScheme scheme, ScheduleEvent e) {
     final status = _eventStatus(e);
     return Padding(
@@ -940,6 +970,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     );
   }
 
+  // This function checks if two dates are the same day.
   bool _isSameDay(DateTime a, DateTime b) =>
       scheduleDateKey(a) == scheduleDateKey(b);
 }

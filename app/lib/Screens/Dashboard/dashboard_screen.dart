@@ -1,3 +1,5 @@
+// Dashboard with a summary of tasks and study.
+import 'package:app/core/utils/week_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:app/Screens/Project/projecthome_screen.dart';
 import 'package:app/Screens/Quotes/quoteshome_screen.dart';
@@ -10,17 +12,21 @@ import 'package:app/core/utils/responsive.dart';
 import 'package:app/core/widgets/common_widgets.dart';
 import 'package:app/core/widgets/pin_gate.dart';
 
+// This widget shows the dashboard.
 class DashboardScreen extends StatefulWidget {
   final ValueChanged<int> onOpenTab;
   const DashboardScreen({super.key, required this.onOpenTab});
 
+  // This function creates the state of this widget.
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
+// This class manages the dashboard data.
 class _DashboardScreenState extends State<DashboardScreen> {
   bool _loading = true;
   int _completedToday = 0;
+  // This function turns decimal hours into hours and minutes text.
   String formatHours(double hours) {
     final h = hours.floor();
     final m = ((hours - h) * 60).round();
@@ -33,12 +39,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _pendingToday = 0;
   double _weeklyCompletionRate = 0;
   double _studyHoursThisWeek = 0;
+  // This function loads the dashboard when it opens.
   @override
   void initState() {
     super.initState();
     _load();
   }
 
+  // This function loads all dashboard data.
   Future<void> _load() async {
     await Future.wait([_loadTaskStats(), _loadStudyStats()]);
     if (mounted) {
@@ -46,6 +54,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  // This function counts today's and this week's (Fri-Thu) tasks.
   Future<void> _loadTaskStats() async {
     final allTasks = await StorageService.readMap('tasks');
     final now = DateTime.now();
@@ -80,7 +89,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final d = int.tryParse(parts[2]);
         if (y != null && m != null && d != null) {
           final date = DateTime(y, m, d);
-          if (now.difference(date).inDays < 7 && !date.isAfter(now)) {
+          if (!date.isBefore(WeekUtils.startOfWeek(now)) && !date.isAfter(now)) {
             weeklyTotal += tasks.length;
             weeklyDone += tasks.where((t) => t.isDone).length;
           }
@@ -95,14 +104,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         : (weeklyDone / weeklyTotal) * 100;
   }
 
+  // This function adds up study time for this week (Fri-Thu).
   Future<void> _loadStudyStats() async {
     final raw = await StorageService.readList('study_sessions');
     final now = DateTime.now();
-    final startOfWeek = DateTime(
-      now.year,
-      now.month,
-      now.day,
-    ).subtract(Duration(days: now.weekday - 1));
+    final startOfWeek = WeekUtils.startOfWeek(now);
 
     int minutes = 0;
     for (final item in raw) {
@@ -117,6 +123,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _studyHoursThisWeek = minutes / 60.0;
   }
 
+  // This function asks for the PIN, then opens a protected section.
   Future<void> _openLocked(String name, Widget Function() builder) async {
     final unlocked = await ensureSectionUnlocked(context, sectionName: name);
     if (!unlocked || !mounted) {
@@ -128,6 +135,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  // This function returns a greeting based on the time of day.
   String _greeting() {
     final hour = DateTime.now().hour;
     if (hour < 12) {
@@ -139,6 +147,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return 'Doesn\' achieve anything special';
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

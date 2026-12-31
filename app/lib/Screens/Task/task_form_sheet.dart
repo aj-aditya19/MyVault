@@ -1,8 +1,10 @@
+// Bottom sheet to add or edit a task.
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:app/core/models/task_model.dart';
 
+// This function opens the task form.
 Future<TaskItem?> showTaskFormSheet(
   BuildContext context, {
   TaskItem? existing,
@@ -16,16 +18,19 @@ Future<TaskItem?> showTaskFormSheet(
   );
 }
 
+// This widget shows the task form.
 class _TaskFormSheet extends StatefulWidget {
   final TaskItem? existing;
   final String dayKey;
 
   const _TaskFormSheet({required this.existing, required this.dayKey});
 
+  // This function creates the state of this widget.
   @override
   State<_TaskFormSheet> createState() => _TaskFormSheetState();
 }
 
+// This class manages the task form.
 class _TaskFormSheetState extends State<_TaskFormSheet> {
   static final _uuid = Uuid();
 
@@ -39,6 +44,7 @@ class _TaskFormSheetState extends State<_TaskFormSheet> {
   DateTime? _reminderAt;
   late List<String> _tags;
 
+  // This function fills the form with the task being edited.
   @override
   void initState() {
     super.initState();
@@ -55,6 +61,7 @@ class _TaskFormSheetState extends State<_TaskFormSheet> {
     _tags = List.of(existing?.tags ?? const []);
   }
 
+  // This function frees the text controllers.
   @override
   void dispose() {
     _titleController.dispose();
@@ -63,6 +70,7 @@ class _TaskFormSheetState extends State<_TaskFormSheet> {
     super.dispose();
   }
 
+  // This function lets you choose the due date.
   Future<void> _pickDueDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -73,6 +81,7 @@ class _TaskFormSheetState extends State<_TaskFormSheet> {
     if (picked != null) setState(() => _dueDate = picked);
   }
 
+  // This function lets you choose the reminder time.
   Future<void> _pickReminderTime() async {
     final base =
         _reminderAt ?? _dueDate ?? DateTime.now().add(const Duration(hours: 1));
@@ -101,6 +110,7 @@ class _TaskFormSheetState extends State<_TaskFormSheet> {
     });
   }
 
+  // This function adds a tag.
   void _addTag(String raw) {
     final tag = raw.trim();
     if (tag.isEmpty || _tags.contains(tag)) {
@@ -113,6 +123,7 @@ class _TaskFormSheetState extends State<_TaskFormSheet> {
     });
   }
 
+  // This function returns the finished task.
   void _save() {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
@@ -150,14 +161,17 @@ class _TaskFormSheetState extends State<_TaskFormSheet> {
     Navigator.of(context).pop(result);
   }
 
+  // This function turns a date into text.
   String _formatDate(DateTime date) => '${date.day}/${date.month}/${date.year}';
 
+  // This function turns a date and time into text.
   String _formatDateTime(DateTime date) {
     final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
     final period = date.hour >= 12 ? 'PM' : 'AM';
     return '${_formatDate(date)}, $hour:${date.minute.toString().padLeft(2, '0')} $period';
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

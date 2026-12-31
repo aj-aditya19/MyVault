@@ -1,5 +1,7 @@
+// Popup to edit a project idea.
 import 'package:flutter/material.dart';
 
+// This function helps you to edit a project.
 Future<Map<String, String>?> editProjectPopup(
   BuildContext context,
   Map<String, String> project,

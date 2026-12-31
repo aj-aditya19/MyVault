@@ -1,8 +1,12 @@
+// Data model of a task.
 import 'package:flutter/material.dart';
 
+// This lists the task priorities.
 enum TaskPriority { high, medium, low }
 
+// This adds a name, color and saved value to each priority.
 extension TaskPriorityX on TaskPriority {
+  // This function returns the priority name.
   String get label {
     switch (this) {
       case TaskPriority.high:
@@ -14,6 +18,7 @@ extension TaskPriorityX on TaskPriority {
     }
   }
 
+  // This function returns the priority color.
   Color get color {
     switch (this) {
       case TaskPriority.high:
@@ -25,6 +30,7 @@ extension TaskPriorityX on TaskPriority {
     }
   }
 
+  // This function turns saved text into a priority.
   static TaskPriority fromString(String? value) {
     switch (value) {
       case 'high':
@@ -36,9 +42,11 @@ extension TaskPriorityX on TaskPriority {
     }
   }
 
+  // This function returns the text used to save a priority.
   String get storageValue => name;
 }
 
+// This class holds one task.
 class TaskItem {
   final String id;
   final String title;
@@ -66,8 +74,10 @@ class TaskItem {
     required this.dayKey,
   });
 
+  // This function returns the reminder id of a task.
   int get notificationId => id.hashCode & 0x7FFFFFFF;
 
+  // This function copies a task with some values changed.
   TaskItem copyWith({
     String? title,
     String? description,
@@ -96,6 +106,7 @@ class TaskItem {
     );
   }
 
+  // This function converts a task into data that can be saved.
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,
@@ -110,7 +121,9 @@ class TaskItem {
     'dayKey': dayKey,
   };
 
+  // This function rebuilds a task from saved data.
   factory TaskItem.fromJson(Map<String, dynamic> json) {
+    // This function turns saved text into a date.
     DateTime? parseDate(dynamic value) {
       if (value == null) return null;
       return DateTime.tryParse(value.toString());
@@ -135,6 +148,7 @@ class TaskItem {
     );
   }
 
+  // This function reads a task saved by an older version.
   factory TaskItem.fromLegacy(
     Map<String, dynamic> json,
     String dayKey,
@@ -150,4 +164,5 @@ class TaskItem {
   }
 }
 
+// This function returns the storage key of a day.
 String dayKeyFor(DateTime date) => '${date.year}-${date.month}-${date.day}';

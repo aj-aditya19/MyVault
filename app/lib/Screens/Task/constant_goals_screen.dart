@@ -1,9 +1,12 @@
+// Daily habits tracked per month, grouped into Friday-to-Thursday weeks.
+import 'package:app/core/utils/week_utils.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:app/core/services/storage_service.dart';
 
+// This function turns saved date text into a date.
 DateTime? _parseDateKey(String? key) {
   if (key == null) return null;
   final parts = key.split('-');
@@ -15,9 +18,11 @@ DateTime? _parseDateKey(String? key) {
   return DateTime(y, m, d);
 }
 
+// This function turns a date into text for saving.
 String _formatDateKey(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+// This class holds one goal and the days it was done.
 class GoalEntry {
   GoalEntry({
     required this.id,
@@ -31,6 +36,7 @@ class GoalEntry {
   final DateTime createdAt;
   final Map<String, bool> completion;
 
+  // This function converts a goal into data that can be saved.
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
@@ -38,6 +44,7 @@ class GoalEntry {
     'completion': completion,
   };
 
+  // This function rebuilds a goal from saved data.
   factory GoalEntry.fromJson(
     Map<String, dynamic> json, {
     DateTime? fallbackCreatedAt,
@@ -68,13 +75,16 @@ class GoalEntry {
   }
 }
 
+// This widget shows the daily goals screen.
 class ConstantGoalsScreen extends StatefulWidget {
   const ConstantGoalsScreen({super.key});
 
+  // This function creates the state of this widget.
   @override
   State<ConstantGoalsScreen> createState() => _ConstantGoalsScreenState();
 }
 
+// This class manages goals and progress.
 class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
   static const double _headerRowHeight = 34;
   static const double _cellHeight = 44;
@@ -87,12 +97,14 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
   DateTime _monthCursor = _startOfMonth(DateTime.now());
   bool _loaded = false;
 
+  // This function loads goals when the screen opens.
   @override
   void initState() {
     super.initState();
     _loadData();
   }
 
+  // This function picks the width of a day cell for the screen size.
   double _cellWidthFor(double screenWidth) {
     if (screenWidth < 380) return 30;
     if (screenWidth < 600) return 34;
@@ -100,6 +112,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     return 42;
   }
 
+  // This function picks the width of the goal name column.
   double _nameColWidthFor(double screenWidth) {
     if (screenWidth < 380) return 96;
     if (screenWidth < 600) return 120;
@@ -107,10 +120,14 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     return 180;
   }
 
+  // This function removes the time part of a date.
   static DateTime _startOfDay(DateTime d) => DateTime(d.year, d.month, d.day);
+  // This function returns the first day of a month.
   static DateTime _startOfMonth(DateTime d) => DateTime(d.year, d.month, 1);
+  // This function returns the last day of a month.
   static DateTime _endOfMonth(DateTime d) => DateTime(d.year, d.month + 1, 0);
 
+  // This function returns the storage key of a date.
   static String _dateKey(DateTime d) => _formatDateKey(d);
 
   static const List<String> _dayLetters = [
@@ -138,17 +155,22 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     'December',
   ];
 
+  // This function returns the short day name.
   static String _dayLetter(DateTime d) => _dayLetters[d.weekday - 1];
 
+  // This function returns today's date.
   DateTime get _todayStart => _startOfDay(DateTime.now());
 
+  // This function checks if the shown month is this month.
   bool get _isCurrentMonth =>
       _monthCursor.year == _todayStart.year &&
       _monthCursor.month == _todayStart.month;
 
+  // This function returns the month and year text.
   String get _monthLabel =>
       '${_monthNames[_monthCursor.month - 1]} ${_monthCursor.year}';
 
+  // This function shows the previous month.
   void _goToPreviousMonth() {
     setState(
       () =>
@@ -156,6 +178,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     );
   }
 
+  // This function shows the next month.
   void _goToNextMonth() {
     if (_isCurrentMonth) return;
     setState(
@@ -164,6 +187,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     );
   }
 
+  // This function lists all days of the shown month.
   List<DateTime> get _allDays {
     final start = _startOfMonth(_monthCursor);
     final end = _endOfMonth(_monthCursor);
@@ -176,20 +200,33 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     return days;
   }
 
+  // This function splits the month into Friday-to-Thursday weeks.
+  // Splits the month according to January 1-based 7-day weeks.
   List<List<DateTime>> get _weeks {
     final days = _allDays;
     final weeks = <List<DateTime>>[];
-    for (var i = 0; i < days.length; i += 7) {
-      weeks.add(days.sublist(i, math.min(i + 7, days.length)));
+
+    for (final day in days) {
+      final weekNumber = WeekUtils.weekNumber(day);
+
+      if (weeks.isEmpty ||
+          WeekUtils.weekNumber(weeks.last.first) != weekNumber) {
+        weeks.add(<DateTime>[]);
+      }
+
+      weeks.last.add(day);
     }
+
     return weeks;
   }
 
+  // This function checks if a goal counts on a day.
   bool _isTrackable(GoalEntry g, DateTime day) {
     final dayStart = _startOfDay(day);
     return !dayStart.isBefore(g.createdAt) && !dayStart.isAfter(_todayStart);
   }
 
+  // This function returns the share of goals done on a day.
   double? _completionForDay(DateTime day) {
     final trackable = _goals.where((g) => _isTrackable(g, day)).toList();
     if (trackable.isEmpty) return null;
@@ -198,6 +235,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     return done / trackable.length;
   }
 
+  // This function returns how often one goal was done.
   double _goalCompletionRate(GoalEntry g) {
     final trackedDays = _todayStart.difference(g.createdAt).inDays + 1;
     if (trackedDays <= 0) return 0;
@@ -205,6 +243,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     return (done / trackedDays).clamp(0, 1);
   }
 
+  // This function returns the average of one week in the month.
   double _weekAverage(int weekIndex) {
     final weeks = _weeks;
     if (weekIndex < 0 || weekIndex >= weeks.length) return 0;
@@ -217,39 +256,66 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     return values.reduce((a, b) => a + b) / values.length;
   }
 
-  int get _currentWeekIndexInMonth =>
-      ((_todayStart.day - 1) ~/ 7).clamp(0, math.max(0, _weeks.length - 1));
+  // This function finds the week that contains today.
+  int get _currentWeekIndexInMonth => math.max(
+    0,
+    _weeks.indexWhere(
+      (week) => week.any((d) => _dateKey(d) == _dateKey(_todayStart)),
+    ),
+  );
 
+  // This function returns today's completion.
   double get _todayCompletionRate => _completionForDay(_todayStart) ?? 0;
 
+  // This function checks if yesterday has data.
   bool get _hasYesterday =>
       _completionForDay(_todayStart.subtract(const Duration(days: 1))) != null;
 
+  // This function returns yesterday's completion.
   double get _yesterdayCompletionRate =>
       _completionForDay(_todayStart.subtract(const Duration(days: 1))) ?? 0;
 
+  // This function compares today with yesterday.
   double get _todayVsYesterdayDelta =>
       _todayCompletionRate - _yesterdayCompletionRate;
 
-  double? _rollingAverage({required int offsetDays}) {
-    final values = List.generate(
-      7,
-      (i) => _completionForDay(
-        _todayStart.subtract(Duration(days: offsetDays + i)),
-      ),
-    ).whereType<double>().toList();
+  // This function returns the average of this or an earlier Fri-Thu week.
+  // Returns the average of the current or previous 7-day week.
+  double? _calendarWeekAverage({required int weeksBack}) {
+    final start = WeekUtils.startOfWeek(_todayStart);
+
+    final values =
+        List.generate(
+              7,
+              (i) => DateTime(
+                start.year,
+                start.month,
+                start.day - (7 * weeksBack) + i,
+              ),
+            )
+            .where((d) => !d.isAfter(_todayStart))
+            .map(_completionForDay)
+            .whereType<double>()
+            .toList();
+
     if (values.isEmpty) return null;
+
     return values.reduce((a, b) => a + b) / values.length;
   }
 
-  bool get _hasPreviousWeek => _rollingAverage(offsetDays: 7) != null;
+  // This function checks if last week has data.
+  bool get _hasPreviousWeek => _calendarWeekAverage(weeksBack: 1) != null;
 
-  double get _currentWeekAvg => _rollingAverage(offsetDays: 0) ?? 0;
+  // This function returns this week's average.
+  double get _currentWeekAvg => _calendarWeekAverage(weeksBack: 0) ?? 0;
 
-  double get _previousWeekAvg => _rollingAverage(offsetDays: 7) ?? 0;
+  // This function returns last week's average.
+  double get _previousWeekAvg => _calendarWeekAverage(weeksBack: 1) ?? 0;
 
+  // This function compares this week with last week.
   double get _weekVsPreviousDelta => _currentWeekAvg - _previousWeekAvg;
 
+  // This function reads saved goals.
   Future<void> _loadData() async {
     Map<String, dynamic> decoded = await StorageService.readMap(_boxName);
 
@@ -288,11 +354,13 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     }
   }
 
+  // This function saves the goals.
   Future<void> _saveData() async {
     final payload = {'goals': _goals.map((g) => g.toJson()).toList()};
     await StorageService.write(_boxName, payload);
   }
 
+  // This function adds a new goal.
   Future<void> _addGoal() async {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
@@ -310,11 +378,13 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     await _saveData();
   }
 
+  // This function deletes a goal.
   Future<void> _removeGoal(int index) async {
     setState(() => _goals.removeAt(index));
     await _saveData();
   }
 
+  // This function renames a goal.
   Future<void> _editGoal(int index) async {
     final editController = TextEditingController(text: _goals[index].name);
     await showDialog<void>(
@@ -346,6 +416,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     await _saveData();
   }
 
+  // This function marks a goal done or not done for a day.
   Future<void> _toggleCompletion(int goalIndex, DateTime day) async {
     final goal = _goals[goalIndex];
     if (!_isTrackable(goal, day)) return;
@@ -357,6 +428,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     await _saveData();
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -425,6 +497,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     );
   }
 
+  // This function builds the information banner.
   Widget _buildInfoBanner(ColorScheme scheme) {
     return Row(
       children: [
@@ -444,6 +517,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     );
   }
 
+  // This function builds the view shown when there are no goals.
   Widget _buildEmptyState(ColorScheme scheme) {
     return Center(
       child: Column(
@@ -472,6 +546,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     );
   }
 
+  // This function wraps content in a card.
   Widget _sectionCard({
     required ColorScheme scheme,
     required IconData icon,
@@ -512,6 +587,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     );
   }
 
+  // This function builds the new goal input.
   Widget _buildAddGoalInput(ColorScheme scheme) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -565,6 +641,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     );
   }
 
+  // This function arranges the goal summary and chart.
   Widget _buildTacticsAndChartRow(ColorScheme scheme, double screenWidth) {
     final tactics = _buildTacticsCard(scheme);
     final chart = _buildWeekChartCard(scheme);
@@ -586,6 +663,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     );
   }
 
+  // This function builds today's summary card.
   Widget _buildTacticsCard(ColorScheme scheme) {
     final todayPct = (_todayCompletionRate * 100).round();
     final dayDeltaPct = _hasYesterday
@@ -643,6 +721,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     );
   }
 
+  // This function shows an up or down change.
   Widget _deltaRow(
     ColorScheme scheme, {
     required String label,
@@ -688,6 +767,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     );
   }
 
+  // This function builds the weekly progress chart.
   Widget _buildWeekChartCard(ColorScheme scheme) {
     const chartHeight = 130.0;
     final barAreaHeight = chartHeight - 46;
@@ -794,6 +874,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     );
   }
 
+  // This function builds the month switcher.
   Widget _buildMonthHeader(ColorScheme scheme) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -834,6 +915,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
     );
   }
 
+  // This function builds the goal grid by week.
   Widget _buildWeeklyGrid(
     ColorScheme scheme,
     double cellWidth,

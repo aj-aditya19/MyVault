@@ -1,28 +1,34 @@
+// List of project ideas.
 import 'package:app/Screens/Project/edit_project_popup.dart';
 import 'package:flutter/material.dart';
 import 'add_project_popup.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:app/core/services/storage_service.dart';
 
+// This widget shows your projects.
 class Projecthome extends StatefulWidget {
   const Projecthome({super.key});
 
+  // This function creates the state of this widget.
   @override
   State<Projecthome> createState() => _ProjecthomeState();
 }
 
+// This class manages the project list.
 class _ProjecthomeState extends State<Projecthome> {
   List<Map<String, String>> projects = [];
   bool _loading = true;
 
   static const String _boxName = 'project_ideas';
 
+  // This function loads projects when the screen opens.
   @override
   void initState() {
     super.initState();
     initFile();
   }
 
+  // This function reads saved projects, including old files.
   Future<void> initFile() async {
     List<Map<String, dynamic>> decoded = await StorageService.readList(
       _boxName,
@@ -49,10 +55,12 @@ class _ProjecthomeState extends State<Projecthome> {
     setState(() => _loading = false);
   }
 
+  // This function saves the projects.
   Future<void> saveProjects() async {
     await StorageService.write(_boxName, projects);
   }
 
+  // This function adds a new project.
   void addProject(Map<String, String> newProject) async {
     setState(() {
       projects.add(newProject);
@@ -60,6 +68,7 @@ class _ProjecthomeState extends State<Projecthome> {
     await saveProjects();
   }
 
+  // This function asks before deleting a project.
   Future<bool> _confirmDelete(String name) async {
     final scheme = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
@@ -86,6 +95,7 @@ class _ProjecthomeState extends State<Projecthome> {
     return confirmed ?? false;
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

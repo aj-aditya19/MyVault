@@ -1,3 +1,6 @@
+// Study totals and charts. "This week" means Friday to today.
+import 'package:app/core/utils/date_range.dart';
+import 'package:app/core/utils/week_utils.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -6,23 +9,39 @@ import 'package:app/core/services/storage_service.dart';
 import 'package:app/core/utils/responsive.dart';
 import 'package:app/core/widgets/common_widgets.dart';
 
+// This widget shows your study progress.
 class StudyStatsScreen extends StatefulWidget {
   const StudyStatsScreen({super.key});
 
+  // This function creates the state of this widget.
   @override
   State<StudyStatsScreen> createState() => _StudyStatsScreenState();
 }
 
+// This class manages the study figures.
 class _StudyStatsScreenState extends State<StudyStatsScreen> {
   bool _loading = true;
   List<StudySession> _sessions = [];
 
+  // This function redraws the screen when the range changes.
+  void _onRange() => setState(() {});
+
+  // This function stops listening when the screen closes.
+  @override
+  void dispose() {
+    AppRange.selected.removeListener(_onRange);
+    super.dispose();
+  }
+
+  // This function loads sessions when the screen opens.
   @override
   void initState() {
     super.initState();
+    AppRange.selected.addListener(_onRange);
     _load();
   }
 
+  // This function reads saved sessions.
   Future<void> _load() async {
     final raw = await StorageService.readList('study_sessions');
     setState(() {
@@ -31,6 +50,7 @@ class _StudyStatsScreenState extends State<StudyStatsScreen> {
     });
   }
 
+  // This function returns the hours studied on one day.
   double _hoursOn(DateTime day) {
     final minutes = _sessions
         .where(
@@ -43,8 +63,10 @@ class _StudyStatsScreenState extends State<StudyStatsScreen> {
     return minutes / 60.0;
   }
 
+  // This function returns the minutes studied on one day.
   double _minutesOn(DateTime day) => _hoursOn(day) * 60;
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -55,6 +77,7 @@ class _StudyStatsScreenState extends State<StudyStatsScreen> {
 
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
+    // This function turns decimal hours into hours and minutes text.
     String formatHours(double hours) {
       final h = hours.floor();
       final m = ((hours - h) * 60).round();
@@ -66,7 +89,7 @@ class _StudyStatsScreenState extends State<StudyStatsScreen> {
 
     final todayHours = _hoursOn(today);
     final weekHours = List.generate(
-      7,
+      WeekUtils.daysElapsed(today),
       (i) => _hoursOn(today.subtract(Duration(days: i))),
     ).fold<double>(0, (a, b) => a + b);
     final monthHours =
@@ -88,7 +111,9 @@ class _StudyStatsScreenState extends State<StudyStatsScreen> {
     const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
     final subjectTotals = <String, int>{};
-    for (final s in _sessions) {
+    for (final s in _sessions.where(
+      (s) => AppRange.selected.value.contains(s.date),
+    )) {
       subjectTotals[s.subject] =
           (subjectTotals[s.subject] ?? 0) + s.durationMinutes;
     }
@@ -137,7 +162,7 @@ class _StudyStatsScreenState extends State<StudyStatsScreen> {
               StatCard(
                 icon: Icons.calendar_view_week_rounded,
                 value: '${weekHours.toStringAsFixed(1)}h',
-                label: 'Last 7 days',
+                label: 'This week',
                 color: Colors.purple,
               ),
               StatCard(

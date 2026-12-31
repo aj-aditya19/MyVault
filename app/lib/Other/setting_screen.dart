@@ -1,3 +1,4 @@
+// Settings screen for security and account options.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:app/Other/license_screen.dart';
@@ -7,6 +8,7 @@ import 'package:app/core/services/storage_service.dart';
 import 'package:app/core/services/sync_manager.dart';
 import 'package:app/core/widgets/pin_gate.dart';
 
+// This widget shows the settings screen.
 class SettingScreen extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -19,10 +21,12 @@ class SettingScreen extends StatefulWidget {
     this.onLoggedOut,
   });
 
+  // This function creates the state of this widget.
   @override
   State<SettingScreen> createState() => _SettingScreenState();
 }
 
+// This class manages the settings screen.
 class _SettingScreenState extends State<SettingScreen> {
   bool notificationsEnabled = true;
   bool compactCards = false;
@@ -31,12 +35,14 @@ class _SettingScreenState extends State<SettingScreen> {
   bool _biometricEnabled = false;
   bool _biometricAvailable = false;
 
+  // This function loads the security settings when the screen opens.
   @override
   void initState() {
     super.initState();
     _loadSecurityState();
   }
 
+  // This function reads the PIN and biometric settings.
   Future<void> _loadSecurityState() async {
     final pinService = context.read<PinService>();
     final hasPin = await pinService.hasPin();
@@ -50,6 +56,7 @@ class _SettingScreenState extends State<SettingScreen> {
     });
   }
 
+  // This function helps you to change your PIN.
   Future<void> _changePin() async {
     final pinService = context.read<PinService>();
     if (_hasPin) {
@@ -72,6 +79,7 @@ class _SettingScreenState extends State<SettingScreen> {
     _loadSecurityState();
   }
 
+  // This function helps you to sign out.
   Future<void> _signOut(BuildContext listContext) async {
     final confirmed = await showDialog<bool>(
       context: listContext,
@@ -123,6 +131,7 @@ class _SettingScreenState extends State<SettingScreen> {
     widget.onLoggedOut?.call();
   }
 
+  // This function removes the saved PIN.
   Future<void> _removePin() async {
     final pinService = context.read<PinService>();
     final verified = await ensureSectionUnlocked(
@@ -140,6 +149,7 @@ class _SettingScreenState extends State<SettingScreen> {
     _loadSecurityState();
   }
 
+  // This function locks the protected sections immediately.
   Future<void> _lockNow() async {
     context.read<PinService>().lockNow();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -149,12 +159,14 @@ class _SettingScreenState extends State<SettingScreen> {
     );
   }
 
+  // This function turns biometric unlock on or off.
   Future<void> _toggleBiometric(bool value) async {
     final pinService = context.read<PinService>();
     await pinService.setBiometricEnabled(value);
     setState(() => _biometricEnabled = value);
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

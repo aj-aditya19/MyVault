@@ -1,3 +1,4 @@
+// Local notifications.
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -6,7 +7,9 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+// This class manages notifications.
 class NotificationService {
+  // This private constructor creates the single shared instance.
   NotificationService._();
   static final NotificationService instance = NotificationService._();
 
@@ -22,6 +25,7 @@ class NotificationService {
 
   bool _initialized = false;
 
+  // This function sets up notifications.
   Future<void> init() async {
     if (_initialized) return;
 
@@ -90,6 +94,7 @@ class NotificationService {
     _initialized = true;
   }
 
+  // This function returns the notification style settings.
   NotificationDetails get _details => const NotificationDetails(
     android: AndroidNotificationDetails(
       _channelId,
@@ -102,6 +107,7 @@ class NotificationService {
     windows: WindowsNotificationDetails(),
   );
 
+  // This function schedules a notification at a date and time.
   Future<void> scheduleAt({
     required int id,
     required String title,
@@ -143,6 +149,7 @@ class NotificationService {
     }
   }
 
+  // This function schedules a repeating daily notification.
   Future<void> scheduleRecurringAt({
     required int id,
     String title = 'MyVault',
@@ -180,6 +187,7 @@ class NotificationService {
     }
   }
 
+  // This function schedules the daily summary.
   Future<void> scheduleDailySummary({
     required String body,
     int hour = 8,
@@ -194,6 +202,7 @@ class NotificationService {
     );
   }
 
+  // This function shows a notification immediately.
   Future<void> showNow({required String title, required String body}) async {
     if (!_initialized) await init();
     await _plugin.show(
@@ -204,13 +213,16 @@ class NotificationService {
     );
   }
 
+  // This function cancels one notification.
   Future<void> cancel(int id) async {
     await _plugin.cancel(id: id);
   }
 
+  // This function cancels all notifications.
   Future<void> cancelAll() async {
     await _plugin.cancelAll();
   }
 
+  // This function checks if exact alarms are allowed.
   bool get supportsExactAlarms => !kIsWeb && Platform.isAndroid;
 }

@@ -1,3 +1,4 @@
+// Side menu of the app.
 import 'package:flutter/material.dart';
 import 'package:app/Screens/Project/projecthome_screen.dart';
 import 'package:app/Screens/Quotes/quoteshome_screen.dart';
@@ -7,6 +8,7 @@ import 'package:app/Other/license_screen.dart';
 import 'package:app/Other/setting_screen.dart';
 import 'package:app/core/widgets/pin_gate.dart';
 
+// This widget shows the side menu.
 class MyDrawer extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -19,11 +21,14 @@ class MyDrawer extends StatefulWidget {
     this.onLoggedOut,
   });
 
+  // This function creates the state of this widget.
   @override
   State<MyDrawer> createState() => _MyDrawerState();
 }
 
+// This class manages the side menu.
 class _MyDrawerState extends State<MyDrawer> {
+  // This function opens the projects screen.
   Future<void> _openProjects() async {
     final unlocked = await ensureSectionUnlocked(
       context,
@@ -36,6 +41,7 @@ class _MyDrawerState extends State<MyDrawer> {
     );
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

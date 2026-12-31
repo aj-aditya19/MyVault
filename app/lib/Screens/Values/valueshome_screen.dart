@@ -1,14 +1,18 @@
+// Your personal values.
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:app/core/services/storage_service.dart';
 
+// This widget shows your values.
 class Valueshome extends StatefulWidget {
   const Valueshome({super.key});
 
+  // This function creates the state of this widget.
   @override
   State<Valueshome> createState() => _ValueshomeState();
 }
 
+// This class manages the values list.
 class _ValueshomeState extends State<Valueshome> {
   final TextEditingController controller = TextEditingController();
   List<String> valuesList = [];
@@ -16,6 +20,7 @@ class _ValueshomeState extends State<Valueshome> {
 
   static const String _boxName = 'values_file';
 
+  // This function loads saved values.
   Future<void> inifile() async {
     List<dynamic> decoded = await StorageService.read<List<dynamic>>(
       _boxName,
@@ -40,22 +45,26 @@ class _ValueshomeState extends State<Valueshome> {
     });
   }
 
+  // This function saves the values.
   Future<void> saveValues() async {
     await StorageService.write(_boxName, valuesList);
   }
 
+  // This function loads values when the screen opens.
   @override
   void initState() {
     super.initState();
     inifile();
   }
 
+  // This function frees resources when the screen closes.
   @override
   void dispose() {
     controller.dispose();
     super.dispose();
   }
 
+  // This function opens the form to add or edit a value.
   Future<void> _openValueForm({int? editIndex}) async {
     controller.text = editIndex != null ? valuesList[editIndex] : '';
     final scheme = Theme.of(context).colorScheme;
@@ -104,6 +113,7 @@ class _ValueshomeState extends State<Valueshome> {
     await saveValues();
   }
 
+  // This function asks before deleting a value.
   Future<bool> _confirmDelete(String value) async {
     final scheme = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
@@ -130,6 +140,7 @@ class _ValueshomeState extends State<Valueshome> {
     return confirmed ?? false;
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

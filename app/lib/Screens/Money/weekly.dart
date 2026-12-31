@@ -1,8 +1,11 @@
+// Weekly budget and spending. The week runs Friday to Thursday.
+import 'package:app/core/utils/week_utils.dart';
 import 'package:app/Screens/Money/moneyhistory.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:app/core/services/storage_service.dart';
 
+// This widget shows the weekly budget screen.
 class Weekly extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -12,10 +15,12 @@ class Weekly extends StatefulWidget {
     required this.onThemeModeChanged,
   });
 
+  // This function creates the state of this widget.
   @override
   State<Weekly> createState() => _WeeklyState();
 }
 
+// This class manages the budget of the current week.
 class _WeeklyState extends State<Weekly> {
   double weeklyBudget = 0;
   double remainingWeekly = 0;
@@ -24,37 +29,28 @@ class _WeeklyState extends State<Weekly> {
   List<Map<String, dynamic>> weeklySpending = [];
 
   int weekNumber = 0;
+  int weekYear = 0;
 
   static const String _boxName = 'weekly_money';
 
+  // This function adds up all spending of the week.
   double get totalSpent => weeklySpending.fold<double>(
     0,
     (sum, item) => sum + ((item['amount'] as num?)?.toDouble() ?? 0),
   );
 
+  // This function returns how much of the budget is used (0 to 1).
   double get budgetProgress =>
       weeklyBudget <= 0 ? 0 : (totalSpent / weeklyBudget).clamp(0.0, 1.0);
 
-  int get _daysLeftInWeek {
-    final now = DateTime.now();
-    final daysFromThursday = (now.weekday - DateTime.thursday + 7) % 7;
-    final startOfWeek = DateTime(
-      now.year,
-      now.month,
-      now.day,
-    ).subtract(Duration(days: daysFromThursday));
-    final endOfWeek = startOfWeek.add(const Duration(days: 6));
-    final today = DateTime(now.year, now.month, now.day);
-    return endOfWeek.difference(today).inDays + 1;
-  }
+  // This function returns the days left until Thursday, including today.
+  int get _daysLeftInWeek => WeekUtils.daysLeft(DateTime.now());
 
-  double get _averageDailySpend {
-    final now = DateTime.now();
-    final daysFromThursday = (now.weekday - DateTime.thursday + 7) % 7;
-    final daysElapsed = daysFromThursday + 1;
-    return daysElapsed <= 0 ? totalSpent : totalSpent / daysElapsed;
-  }
+  // This function returns the average spend per day since Friday.
+  double get _averageDailySpend =>
+      totalSpent / WeekUtils.daysElapsed(DateTime.now());
 
+  // This function adds up spending by category.
   Map<String, double> get _categoryTotals {
     final totals = <String, double>{};
     for (final item in weeklySpending) {
@@ -75,18 +71,14 @@ class _WeeklyState extends State<Weekly> {
     'Other',
   ];
 
+  // This function loads the week when the screen opens.
   @override
   void initState() {
     super.initState();
     loadWeeklyData();
   }
 
-  int getCurrentWeekNumber() {
-    DateTime now = DateTime.now();
-    DateTime firstDayOfYear = DateTime(now.year, 1, 1);
-    return ((now.difference(firstDayOfYear).inDays) ~/ 7) + 1;
-  }
-
+  // This function styles the input fields of popups.
   InputDecoration _dialogFieldDecoration(ColorScheme scheme, String label) {
     return InputDecoration(
       labelText: label,
@@ -112,6 +104,7 @@ class _WeeklyState extends State<Weekly> {
     );
   }
 
+  // This function reads all saved weeks, including old files.
   Future<List<Map<String, dynamic>>> _loadAllWeeks() async {
     List<Map<String, dynamic>> weeks = await StorageService.readList(_boxName);
 
@@ -132,13 +125,16 @@ class _WeeklyState extends State<Weekly> {
     return weeks;
   }
 
+  // This function loads the current week's budget and spending.
   Future<void> loadWeeklyData() async {
-    weekNumber = getCurrentWeekNumber();
+    final now = DateTime.now();
+    weekNumber = WeekUtils.weekNumber(now);
+    weekYear = WeekUtils.weekYear(now);
 
     final weeks = await _loadAllWeeks();
 
     final currentWeek = weeks.firstWhere(
-      (w) => w["week_number"] == weekNumber,
+      (w) => WeekUtils.isSameMoneyWeek(w, now),
       orElse: () => {},
     );
 
@@ -157,17 +153,23 @@ class _WeeklyState extends State<Weekly> {
     setState(() {});
   }
 
+  // This function saves the current week.
   Future<void> saveWeeklyData() async {
     final weeks = await StorageService.readList(_boxName);
 
     final newWeek = {
       "week_number": weekNumber,
+      "week_year": weekYear,
       "weekly_budget": weeklyBudget,
       "sectors": sectors,
       "spending": weeklySpending,
     };
 
-    int index = weeks.indexWhere((w) => w["week_number"] == weekNumber);
+    int index = weeks.indexWhere(
+      (w) =>
+          w["week_number"] == weekNumber &&
+          (w["week_year"] ?? 2026) == weekYear,
+    );
 
     if (index != -1) {
       weeks[index] = newWeek;
@@ -178,6 +180,7 @@ class _WeeklyState extends State<Weekly> {
     await StorageService.write(_boxName, weeks);
   }
 
+  // This function helps you to set the weekly budget.
   void setWeeklyBudget() {
     TextEditingController controller = TextEditingController();
 
@@ -225,6 +228,7 @@ class _WeeklyState extends State<Weekly> {
     );
   }
 
+  // This function opens a popup to add an expense.
   void showDeductPopup() {
     TextEditingController descController = TextEditingController();
     TextEditingController amountController = TextEditingController();
@@ -322,6 +326,7 @@ class _WeeklyState extends State<Weekly> {
     );
   }
 
+  // This function deletes one expense.
   Future<void> _deleteSpend(int index) async {
     setState(() {
       final removed = weeklySpending.removeAt(index);
@@ -330,8 +335,12 @@ class _WeeklyState extends State<Weekly> {
     await saveWeeklyData();
   }
 
+  // This function ends this week and prepares an empty next week.
   void endWeek() async {
-    weekNumber = getCurrentWeekNumber() + 1;
+    final now = DateTime.now();
+    final nextWeek = DateTime(now.year, now.month, now.day + 7);
+    weekNumber = WeekUtils.weekNumber(nextWeek);
+    weekYear = WeekUtils.weekYear(nextWeek);
 
     weeklyBudget = 0;
     remainingWeekly = 0;
@@ -341,6 +350,7 @@ class _WeeklyState extends State<Weekly> {
     setState(() {});
   }
 
+  // This function picks a color based on the money left.
   Color _remainingColor(ColorScheme scheme) {
     if (weeklyBudget <= 0) return scheme.onSurfaceVariant;
     if (remainingWeekly < 0) return scheme.error;
@@ -349,6 +359,7 @@ class _WeeklyState extends State<Weekly> {
     return scheme.primary;
   }
 
+  // This function builds the spending-by-category view.
   Widget _buildCategoryBreakdown(ColorScheme scheme) {
     final totals = _categoryTotals.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
@@ -414,6 +425,7 @@ class _WeeklyState extends State<Weekly> {
     );
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

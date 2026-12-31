@@ -1,17 +1,22 @@
+// Add, edit and delete study sessions.
+import 'package:app/core/utils/date_range.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:app/core/models/study_session_model.dart';
 import 'package:app/core/services/storage_service.dart';
 
+// This widget shows the study log.
 class StudyLogScreen extends StatefulWidget {
   final VoidCallback? onSaved;
   const StudyLogScreen({super.key, this.onSaved});
 
+  // This function creates the state of this widget.
   @override
   State<StudyLogScreen> createState() => _StudyLogScreenState();
 }
 
+// This class manages study sessions.
 class _StudyLogScreenState extends State<StudyLogScreen> {
   static const _boxName = 'study_sessions';
   static final _uuid = Uuid();
@@ -26,14 +31,21 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
   String? _editingId;
   DateTime _sessionDate = DateTime.now();
 
+  // This function redraws the screen when the range changes.
+  void _onRange() => setState(() {});
+
+  // This function loads sessions when the screen opens.
   @override
   void initState() {
     super.initState();
+    AppRange.selected.addListener(_onRange);
     _load();
   }
 
+  // This function frees the text controllers.
   @override
   void dispose() {
+    AppRange.selected.removeListener(_onRange);
     _subjectController.dispose();
     _topicController.dispose();
     _durationController.dispose();
@@ -41,6 +53,7 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
     super.dispose();
   }
 
+  // This function reads saved sessions.
   Future<void> _load() async {
     final raw = await StorageService.readList(_boxName);
     final sessions = raw.map(StudySession.fromJson).toList()
@@ -51,6 +64,7 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
     });
   }
 
+  // This function saves the sessions.
   Future<void> _persist() async {
     await StorageService.write(
       _boxName,
@@ -58,6 +72,7 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
     );
   }
 
+  // This function empties the input form.
   void _clearForm() {
     _editingId = null;
     _subjectController.clear();
@@ -67,6 +82,7 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
     _sessionDate = DateTime.now();
   }
 
+  // This function lets you choose the session date.
   Future<void> _pickSessionDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -77,6 +93,7 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
     if (picked != null) setState(() => _sessionDate = picked);
   }
 
+  // This function saves a new or edited session.
   Future<void> _save() async {
     final subject = _subjectController.text.trim();
     final topic = _topicController.text.trim();
@@ -129,6 +146,7 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
     }
   }
 
+  // This function fills the form to edit a session.
   void _editSession(StudySession session) {
     setState(() {
       _editingId = session.id;
@@ -140,12 +158,14 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
     });
   }
 
+  // This function deletes a session.
   Future<void> _deleteSession(String id) async {
     setState(() => _sessions.removeWhere((s) => s.id == id));
     await _persist();
     widget.onSaved?.call();
   }
 
+  // This function turns a date into text.
   String _formatDate(DateTime date) {
     final now = DateTime.now();
     final isToday =
@@ -154,12 +174,14 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
     return '${date.day}/${date.month}/${date.year} ${_formatTime(date)}';
   }
 
+  // This function turns a time into text.
   String _formatTime(DateTime date) {
     final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
     final period = date.hour >= 12 ? 'PM' : 'AM';
     return '$hour:${date.minute.toString().padLeft(2, '0')} $period';
   }
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -281,7 +303,7 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
             ),
           )
         else
-          ..._sessions.map((session) {
+          ..._sessions.where((s) => AppRange.selected.value.contains(s.date)).map((session) {
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),

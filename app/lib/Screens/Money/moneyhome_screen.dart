@@ -1,8 +1,11 @@
+// Home of the money section.
+import 'package:app/core/widgets/section_summary.dart';
 import 'package:app/Other/section_tabs.dart';
 import 'package:app/Screens/Money/account.dart';
 import 'package:app/Screens/Money/weekly.dart';
 import 'package:flutter/material.dart';
 
+// This widget switches between weekly budget and accounts.
 class Moneyhome extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -12,13 +15,16 @@ class Moneyhome extends StatefulWidget {
     required this.onThemeModeChanged,
   });
 
+  // This function creates the state of this widget.
   @override
   State<Moneyhome> createState() => _MoneyhomeState();
 }
 
+// This class keeps the selected money tab.
 class _MoneyhomeState extends State<Moneyhome> {
   int selectedIndex = 0;
 
+  // This function returns the screens of the money tabs.
   List<Widget> get taskScreens => [
     Weekly(
       themeMode: widget.themeMode,
@@ -30,12 +36,14 @@ class _MoneyhomeState extends State<Moneyhome> {
     ),
   ];
 
+  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.all(8),
       child: Column(
         children: [
+          const SectionSummary(section: SummarySection.money),
           SectionTabs(
             labels: ["Weekly", "Accounts"],
             icons: [
