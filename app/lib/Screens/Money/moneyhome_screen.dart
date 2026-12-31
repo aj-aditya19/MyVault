@@ -1,4 +1,5 @@
 // Home of the money section.
+import 'package:app/Screens/Money/earnings_screen.dart';
 import 'package:app/core/widgets/section_summary.dart';
 import 'package:app/Other/section_tabs.dart';
 import 'package:app/Screens/Money/account.dart';
@@ -34,6 +35,7 @@ class _MoneyhomeState extends State<Moneyhome> {
       themeMode: widget.themeMode,
       onThemeModeChanged: widget.onThemeModeChanged,
     ),
+    const EarningsScreen(),
   ];
 
   // This function builds the UI of this widget.
@@ -45,10 +47,11 @@ class _MoneyhomeState extends State<Moneyhome> {
         children: [
           const SectionSummary(section: SummarySection.money),
           SectionTabs(
-            labels: ["Weekly", "Accounts"],
+            labels: ["Weekly", "Accounts", "Earned"],
             icons: [
               Icons.insights_rounded,
               Icons.account_balance_wallet_rounded,
+              Icons.savings_outlined,
             ],
             selectedIndex: selectedIndex,
             onChanged: (index) {

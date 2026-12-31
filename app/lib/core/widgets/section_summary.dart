@@ -126,7 +126,16 @@ class _SectionSummaryState extends State<SectionSummary> {
         weeks.add('${week['week_year'] ?? 2026}-${week['week_number']}');
       }
     }
+    var earned = 0.0;
+    for (final item in await StorageService.readList('earnings')) {
+      final date = DateTime.tryParse('${item['date']}');
+      if (date != null && range.contains(date)) {
+        earned += (item['amount'] as num? ?? 0).toDouble();
+      }
+    }
+
     return {
+      'Total earned': '₹${earned.toStringAsFixed(0)}',
       'Total spent': '₹${spent.toStringAsFixed(0)}',
       'Avg per spending day':
           '₹${_average(spent, days.length).toStringAsFixed(0)}',

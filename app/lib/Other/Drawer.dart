@@ -1,4 +1,8 @@
 // Side menu of the app.
+import 'package:app/Screens/Journal/diary_screen.dart';
+import 'package:app/Screens/Journal/wins_screen.dart';
+import 'package:app/Screens/Journal/points_screen.dart';
+import 'package:app/Screens/Journal/streak_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:app/Screens/Project/projecthome_screen.dart';
 import 'package:app/Screens/Quotes/quoteshome_screen.dart';
@@ -125,6 +129,56 @@ class _MyDrawerState extends State<MyDrawer> {
               );
             },
             leading: const Icon(Icons.flag_circle_outlined),
+          ),
+          ListTile(
+            title: const Text("My Diary"),
+            leading: const Icon(Icons.book_outlined),
+            onTap: () async {
+              final unlocked = await ensureSectionUnlocked(
+                context,
+                sectionName: 'My Diary',
+              );
+              if (!unlocked || !context.mounted) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const DiaryScreen()),
+              );
+            },
+          ),
+          ListTile(
+            title: const Text("Wins & Failures"),
+            leading: const Icon(Icons.emoji_events_outlined),
+            onTap: () async {
+              final unlocked = await ensureSectionUnlocked(
+                context,
+                sectionName: 'Wins & Failures',
+              );
+              if (!unlocked || !context.mounted) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const WinsScreen()),
+              );
+            },
+          ),
+          ListTile(
+            title: const Text("My Points"),
+            leading: const Icon(Icons.exposure_outlined),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const PointsScreen()),
+              );
+            },
+          ),
+          ListTile(
+            title: const Text("Streaks"),
+            leading: const Icon(Icons.local_fire_department_outlined),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const StreakScreen()),
+              );
+            },
           ),
           Divider(),
           SwitchListTile.adaptive(
