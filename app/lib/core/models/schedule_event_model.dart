@@ -1,31 +1,28 @@
-// Data model of a schedule event.
 import 'package:flutter/material.dart';
 
-// This lists the event categories.
 enum ScheduleCategory {
   workout,
   study,
-  college,
+  job,
   project,
   meal,
   freeTime,
   meeting,
+  freelance,
   outing,
   reading,
   other,
 }
 
-// This adds a name, icon and color to each category.
 extension ScheduleCategoryX on ScheduleCategory {
-  // This function returns the category name.
   String get label {
     switch (this) {
       case ScheduleCategory.workout:
         return 'Workout';
       case ScheduleCategory.study:
         return 'Study';
-      case ScheduleCategory.college:
-        return 'College';
+      case ScheduleCategory.job:
+        return 'Job';
       case ScheduleCategory.project:
         return 'Project';
       case ScheduleCategory.meal:
@@ -34,6 +31,8 @@ extension ScheduleCategoryX on ScheduleCategory {
         return 'Free Time';
       case ScheduleCategory.meeting:
         return 'Meeting';
+      case ScheduleCategory.freelance:
+        return 'Freelance';
       case ScheduleCategory.outing:
         return 'Outing / Movie';
       case ScheduleCategory.reading:
@@ -43,15 +42,16 @@ extension ScheduleCategoryX on ScheduleCategory {
     }
   }
 
-  // This function returns the category icon.
   IconData get icon {
     switch (this) {
       case ScheduleCategory.workout:
         return Icons.fitness_center_rounded;
       case ScheduleCategory.study:
         return Icons.menu_book_rounded;
-      case ScheduleCategory.college:
-        return Icons.school_rounded;
+      case ScheduleCategory.job:
+        return Icons.work_rounded;
+      case ScheduleCategory.freelance:
+        return Icons.attach_money_outlined;
       case ScheduleCategory.project:
         return Icons.code_rounded;
       case ScheduleCategory.meal:
@@ -73,13 +73,15 @@ extension ScheduleCategoryX on ScheduleCategory {
   Color get color {
     switch (this) {
       case ScheduleCategory.workout:
-        return const Color(0xFF14B8A6);
+        return const Color.fromARGB(255, 20, 184, 166);
       case ScheduleCategory.study:
-        return const Color(0xFF3B82F6);
-      case ScheduleCategory.college:
-        return const Color(0xFF8B5CF6);
+        return const Color.fromARGB(255, 59, 130, 246);
+      case ScheduleCategory.job:
+        return const Color.fromARGB(255, 139, 92, 246);
+      case ScheduleCategory.freelance:
+        return const Color.fromARGB(255, 73, 35, 160);
       case ScheduleCategory.project:
-        return const Color(0xFFD4A017);
+        return const Color.fromARGB(255, 210, 157, 22);
       case ScheduleCategory.meal:
         return const Color(0xFF10B981);
       case ScheduleCategory.freeTime:
@@ -96,7 +98,6 @@ extension ScheduleCategoryX on ScheduleCategory {
   }
 }
 
-// This function turns saved text into a category.
 ScheduleCategory categoryFromString(String? value) {
   return ScheduleCategory.values.firstWhere(
     (c) => c.name == value,
@@ -104,7 +105,6 @@ ScheduleCategory categoryFromString(String? value) {
   );
 }
 
-// This class holds one event.
 class ScheduleEvent {
   final String id;
   String title;
@@ -126,23 +126,16 @@ class ScheduleEvent {
     this.isDone = false,
   });
 
-  // This function returns the event date without time.
   DateTime get dayOnly => DateTime(date.year, date.month, date.day);
-
-  // This function returns when the event starts.
   DateTime get startDateTime =>
       DateTime(date.year, date.month, date.day, start.hour, start.minute);
-
-  // This function returns when the event ends.
   DateTime get endDateTime =>
       DateTime(date.year, date.month, date.day, end.hour, end.minute);
 
-  // This function returns the start as minutes of the day.
   int get startMinutes => start.hour * 60 + start.minute;
-  // This function returns the end as minutes of the day.
   int get endMinutes => end.hour * 60 + end.minute;
 
-  // This function converts an event into data that can be saved.
+  // Use to convert an event into data that can be saved
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,
@@ -154,7 +147,7 @@ class ScheduleEvent {
     'isDone': isDone,
   };
 
-  // This function rebuilds an event from saved data.
+  //Use to rebuild an event from saved data
   factory ScheduleEvent.fromJson(Map<String, dynamic> json) {
     final dateParts = (json['date']?.toString() ?? '').split('-');
     final date = dateParts.length == 3
@@ -195,13 +188,13 @@ class ScheduleEvent {
   }
 }
 
-// This function turns a date into text.
+// date into text
 String _fmtDate(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-// This function turns a time into text.
+// time into text
 String _fmtTime(TimeOfDay t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
-// This function returns the date key of an event.
+//Return ate key of an event
 String scheduleDateKey(DateTime d) => _fmtDate(d);

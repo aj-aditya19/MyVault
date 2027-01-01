@@ -92,16 +92,16 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
   final TextEditingController _controller = TextEditingController();
   final List<GoalEntry> _goals = [];
 
-  static const String _boxName = 'constant_goals';
+  static const String box_name = 'constant_goals';
 
   DateTime _monthCursor = _startOfMonth(DateTime.now());
-  bool _loaded = false;
+  bool loaded = false;
 
   // This function loads goals when the screen opens.
   @override
   void initState() {
     super.initState();
-    _loadData();
+    loadData();
   }
 
   // This function picks the width of a day cell for the screen size.
@@ -316,8 +316,8 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
   double get _weekVsPreviousDelta => _currentWeekAvg - _previousWeekAvg;
 
   // This function reads saved goals.
-  Future<void> _loadData() async {
-    Map<String, dynamic> decoded = await StorageService.readMap(_boxName);
+  Future<void> loadData() async {
+    Map<String, dynamic> decoded = await StorageService.readMap(box_name);
 
     if (decoded.isEmpty) {
       final dir = await getApplicationDocumentsDirectory();
@@ -346,18 +346,18 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
               ),
             ),
           );
-        _loaded = true;
+        loaded = true;
       });
       await _saveData();
     } else {
-      setState(() => _loaded = true);
+      setState(() => loaded = true);
     }
   }
 
   // This function saves the goals.
   Future<void> _saveData() async {
     final payload = {'goals': _goals.map((g) => g.toJson()).toList()};
-    await StorageService.write(_boxName, payload);
+    await StorageService.write(box_name, payload);
   }
 
   // This function adds a new goal.
@@ -433,7 +433,7 @@ class _ConstantGoalsScreenState extends State<ConstantGoalsScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    if (!_loaded) {
+    if (!loaded) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 

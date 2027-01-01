@@ -1,18 +1,18 @@
-// PIN screens that protect private sections.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/pin_service.dart';
 
-// This function asks for the PIN before opening a section.
 Future<bool> ensureSectionUnlocked(
   BuildContext context, {
   required String sectionName,
 }) async {
   final pinService = context.read<PinService>();
-  final hasPin = await pinService.hasPin();
+  final hasPin = await pinService.pin_is_already_set_or_not();
 
   if (!hasPin) {
-    if (!context.mounted) return false;
+    if (!context.mounted) {
+      return false;
+    }
     final created = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => PinSetupScreen(sectionName: sectionName),
@@ -22,9 +22,9 @@ Future<bool> ensureSectionUnlocked(
     return created == true;
   }
 
-  if (pinService.isUnlocked) return true;
-
-  if (!context.mounted) return false;
+  if (!context.mounted) {
+    return false;
+  }
   final unlocked = await Navigator.of(context).push<bool>(
     MaterialPageRoute(
       builder: (_) => PinEntryScreen(sectionName: sectionName),
@@ -34,19 +34,16 @@ Future<bool> ensureSectionUnlocked(
   return unlocked == true;
 }
 
-// This widget shows the entered PIN digits as dots.
-class _PinDots extends StatelessWidget {
+class PinDots extends StatelessWidget {
   final int length;
   final int filled;
   final Color color;
-
-  const _PinDots({
+  const PinDots({
     required this.length,
     required this.filled,
     required this.color,
   });
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -68,7 +65,6 @@ class _PinDots extends StatelessWidget {
   }
 }
 
-// This widget shows the number keypad.
 class _Keypad extends StatelessWidget {
   final ValueChanged<String> onDigit;
   final VoidCallback onBackspace;
@@ -80,11 +76,9 @@ class _Keypad extends StatelessWidget {
     this.onBiometric,
   });
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-
     Widget keyButton(String label, {VoidCallback? onTap, Widget? child}) {
       return Expanded(
         child: AspectRatio(
@@ -115,10 +109,8 @@ class _Keypad extends StatelessWidget {
       );
     }
 
-    // This function builds one keypad row.
     Widget row(List<Widget> children) =>
         Row(mainAxisAlignment: MainAxisAlignment.center, children: children);
-
     return Column(
       children: [
         row([
@@ -158,46 +150,42 @@ class _Keypad extends StatelessWidget {
   }
 }
 
-// This widget shows the PIN entry screen.
 class PinEntryScreen extends StatefulWidget {
   final String sectionName;
   const PinEntryScreen({super.key, required this.sectionName});
 
-  // This function creates the state of this widget.
   @override
-  State<PinEntryScreen> createState() => _PinEntryScreenState();
+  State<PinEntryScreen> createState() => PinEntryScreenState();
 }
 
-// This class manages PIN entry.
-class _PinEntryScreenState extends State<PinEntryScreen> {
-  static const int _pinLength = 4;
-  String _entered = '';
-  String? _error;
-  bool _biometricAvailable = false;
-  bool _checking = false;
-  bool _biometricAttempted = false;
+class PinEntryScreenState extends State<PinEntryScreen> {
+  static const int pinLength = 4;
+  String entered = '';
+  String? error;
+  bool biometricAvailable = false;
+  bool checking = false;
+  bool biometricAttempted = false;
 
-  // This function checks biometrics when the screen opens.
   @override
   void initState() {
     super.initState();
-    _checkBiometric();
+    checkBiometric();
   }
 
-  // This function checks if biometric unlock can be used.
-  Future<void> _checkBiometric() async {
+  Future<void> checkBiometric() async {
     try {
       final pinService = context.read<PinService>();
       final enabled = await pinService.isBiometricEnabled();
       final available = enabled && await pinService.biometricAvailable();
-      
+
       if (mounted) {
-        setState(() => _biometricAvailable = available);
-        // Auto-try biometric if available
-        if (available && !_biometricAttempted) {
-          _biometricAttempted = true;
+        setState(() => biometricAvailable = available);
+        if (available && !biometricAttempted) {
+          biometricAttempted = true;
           await Future.delayed(const Duration(milliseconds: 500));
-          if (mounted) _tryBiometric();
+          if (mounted) {
+            _tryBiometric();
+          }
         }
       }
     } catch (e) {
@@ -205,23 +193,21 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
     }
   }
 
-  // This function tries fingerprint or face unlock.
   Future<void> _tryBiometric() async {
-    if (_checking) return;
-    
-    setState(() => _checking = true);
-    
+    if (checking) {
+      return;
+    }
+    setState(() => checking = true);
     try {
       final pinService = context.read<PinService>();
       final ok = await pinService.tryBiometricUnlock();
-      
       if (ok && mounted) {
         Navigator.of(context).pop(true);
       } else if (mounted) {
         setState(() {
-          _checking = false;
-          if (!_biometricAttempted) {
-            _error = 'Biometric failed - use PIN instead';
+          checking = false;
+          if (!biometricAttempted) {
+            error = 'Biometric failed - use PIN instead';
           }
         });
       }
@@ -229,48 +215,46 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
       debugPrint('Biometric error: $e');
       if (mounted) {
         setState(() {
-          _checking = false;
-          _error = 'Biometric unavailable - use PIN';
+          checking = false;
+          error = 'Biometric unavailable - use PIN';
         });
       }
     }
   }
 
-  // This function adds a digit to the PIN.
-  void _onDigit(String digit) {
-    if (_entered.length >= _pinLength || _checking) return;
+  void onDigit(String digit) {
+    if (entered.length >= pinLength || checking) return;
     setState(() {
-      _entered += digit;
-      _error = null;
+      entered += digit;
+      error = null;
     });
-    if (_entered.length == _pinLength) _submit();
+    if (entered.length == pinLength) _submit();
   }
 
   // This function removes the last digit.
   void _onBackspace() {
-    if (_entered.isEmpty) return;
-    setState(() => _entered = _entered.substring(0, _entered.length - 1));
+    if (entered.isEmpty) return;
+    setState(() => entered = entered.substring(0, entered.length - 1));
   }
 
   // This function checks the entered PIN.
   Future<void> _submit() async {
-    setState(() => _checking = true);
+    setState(() => checking = true);
     final pinService = context.read<PinService>();
-    final ok = await pinService.verifyPin(_entered);
+    final ok = await pinService.verifyPin(entered);
     if (!mounted) return;
     if (ok) {
       Navigator.of(context).pop(true);
     } else {
       setState(() {
-        _checking = false;
-        _entered = '';
-        _error = 'Incorrect PIN, try again';
+        checking = false;
+        entered = '';
+        error = 'Incorrect PIN, try again';
       });
     }
   }
 
-  // This function helps you to reset a forgotten PIN.
-  Future<void> _forgotPin() async {
+  Future<void> forgotPin() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -292,20 +276,25 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
       ),
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true) {
+      return;
+    }
     final pinService = context.read<PinService>();
     await pinService.removePin();
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     final created = await Navigator.of(context).pushReplacement<bool, void>(
       MaterialPageRoute(
         builder: (_) => PinSetupScreen(sectionName: widget.sectionName),
       ),
     );
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     Navigator.of(context).pop(created == true);
   }
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -337,34 +326,34 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    _biometricAvailable && !_biometricAttempted
+                    biometricAvailable && !biometricAttempted
                         ? 'Use your fingerprint or enter PIN'
                         : 'Enter your PIN to continue',
                     style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
                   const SizedBox(height: 24),
-                  _PinDots(
-                    length: _pinLength,
-                    filled: _entered.length,
-                    color: _error != null ? scheme.error : scheme.primary,
+                  PinDots(
+                    length: pinLength,
+                    filled: entered.length,
+                    color: error != null ? scheme.error : scheme.primary,
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
                     height: 20,
                     child: Text(
-                      _error ?? '',
+                      error ?? '',
                       style: TextStyle(color: scheme.error, fontSize: 13),
                     ),
                   ),
                   const SizedBox(height: 16),
                   _Keypad(
-                    onDigit: _onDigit,
+                    onDigit: onDigit,
                     onBackspace: _onBackspace,
-                    onBiometric: _biometricAvailable ? _tryBiometric : null,
+                    onBiometric: biometricAvailable ? _tryBiometric : null,
                   ),
                   const SizedBox(height: 8),
                   TextButton(
-                    onPressed: _forgotPin,
+                    onPressed: forgotPin,
                     child: const Text('Forgot PIN?'),
                   ),
                 ],
@@ -377,54 +366,54 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
   }
 }
 
-// This widget shows the create PIN screen.
 class PinSetupScreen extends StatefulWidget {
   final String sectionName;
   const PinSetupScreen({super.key, required this.sectionName});
 
-  // This function creates the state of this widget.
   @override
   State<PinSetupScreen> createState() => _PinSetupScreenState();
 }
 
-// This class manages PIN creation.
 class _PinSetupScreenState extends State<PinSetupScreen> {
-  static const int _pinLength = 4;
-  String _first = '';
-  String _entered = '';
-  bool _confirming = false;
-  String? _error;
+  static const int pinLength = 4;
+  String first = '';
+  String entered = '';
+  bool confirming = false;
+  String? error;
 
-  // This function adds a digit to the PIN.
-  void _onDigit(String digit) {
-    if (_entered.length >= _pinLength) return;
+  void onDigit(String digit) {
+    if (entered.length >= pinLength) {
+      return;
+    }
     setState(() {
-      _entered += digit;
-      _error = null;
+      entered += digit;
+      error = null;
     });
-    if (_entered.length == _pinLength) _handleComplete();
+    if (entered.length == pinLength) {
+      handleComplete();
+    }
   }
 
-  // This function removes the last digit.
   void _onBackspace() {
-    if (_entered.isEmpty) return;
-    setState(() => _entered = _entered.substring(0, _entered.length - 1));
+    if (entered.isEmpty) {
+      return;
+    }
+    setState(() => entered = entered.substring(0, entered.length - 1));
   }
 
-  // This function confirms and saves the new PIN.
-  Future<void> _handleComplete() async {
-    if (!_confirming) {
+  Future<void> handleComplete() async {
+    if (!confirming) {
       setState(() {
-        _first = _entered;
-        _entered = '';
-        _confirming = true;
+        first = entered;
+        entered = '';
+        confirming = true;
       });
       return;
     }
 
-    if (_entered == _first) {
+    if (entered == first) {
       final pinService = context.read<PinService>();
-      await pinService.setPin(_entered);
+      await pinService.setPin(entered);
 
       final biometricAvailable = await pinService.biometricAvailable();
       bool wantsBiometric = false;
@@ -459,15 +448,14 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
       Navigator.of(context).pop(true);
     } else {
       setState(() {
-        _entered = '';
-        _confirming = false;
-        _first = '';
-        _error = "PINs didn't match - start again";
+        entered = '';
+        confirming = false;
+        first = '';
+        error = "PINs didn't match - start again";
       });
     }
   }
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -491,7 +479,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                   Icon(Icons.shield_outlined, size: 42, color: scheme.primary),
                   const SizedBox(height: 12),
                   Text(
-                    _confirming
+                    confirming
                         ? 'Confirm your PIN'
                         : 'Set a PIN for ${widget.sectionName}',
                     textAlign: TextAlign.center,
@@ -508,21 +496,21 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                     style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
                   const SizedBox(height: 24),
-                  _PinDots(
-                    length: _pinLength,
-                    filled: _entered.length,
-                    color: _error != null ? scheme.error : scheme.primary,
+                  PinDots(
+                    length: pinLength,
+                    filled: entered.length,
+                    color: error != null ? scheme.error : scheme.primary,
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
                     height: 20,
                     child: Text(
-                      _error ?? '',
+                      error ?? '',
                       style: TextStyle(color: scheme.error, fontSize: 13),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _Keypad(onDigit: _onDigit, onBackspace: _onBackspace),
+                  _Keypad(onDigit: onDigit, onBackspace: _onBackspace),
                 ],
               ),
             ),

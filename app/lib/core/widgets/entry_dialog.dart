@@ -1,8 +1,6 @@
-// Popup to add a text with a date, and an amount when needed.
 import 'package:app/core/utils/streaks.dart';
 import 'package:flutter/material.dart';
 
-// This class holds what was typed in the popup.
 class EntryInput {
   const EntryInput(this.text, this.date, this.amount);
 
@@ -11,7 +9,6 @@ class EntryInput {
   final double? amount;
 }
 
-// This function opens the popup and returns the input, or null if cancelled.
 Future<EntryInput?> showEntryDialog(
   BuildContext context, {
   required String title,
@@ -78,7 +75,6 @@ Future<EntryInput?> showEntryDialog(
   );
 }
 
-// This function asks before deleting an entry.
 Future<bool> confirmDelete(BuildContext context) async =>
     await showDialog<bool>(
       context: context,

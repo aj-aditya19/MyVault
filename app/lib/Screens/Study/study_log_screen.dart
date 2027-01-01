@@ -18,7 +18,7 @@ class StudyLogScreen extends StatefulWidget {
 
 // This class manages study sessions.
 class _StudyLogScreenState extends State<StudyLogScreen> {
-  static const _boxName = 'study_sessions';
+  static const box_name = 'study_sessions';
   static final _uuid = Uuid();
 
   final _subjectController = TextEditingController();
@@ -27,7 +27,7 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
   final _notesController = TextEditingController();
 
   List<StudySession> _sessions = [];
-  bool _loading = true;
+  bool loading = true;
   String? _editingId;
   DateTime _sessionDate = DateTime.now();
 
@@ -39,7 +39,7 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
   void initState() {
     super.initState();
     AppRange.selected.addListener(_onRange);
-    _load();
+    load();
   }
 
   // This function frees the text controllers.
@@ -54,20 +54,20 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
   }
 
   // This function reads saved sessions.
-  Future<void> _load() async {
-    final raw = await StorageService.readList(_boxName);
+  Future<void> load() async {
+    final raw = await StorageService.readList(box_name);
     final sessions = raw.map(StudySession.fromJson).toList()
       ..sort((a, b) => b.date.compareTo(a.date));
     setState(() {
       _sessions = sessions;
-      _loading = false;
+      loading = false;
     });
   }
 
   // This function saves the sessions.
   Future<void> _persist() async {
     await StorageService.write(
-      _boxName,
+      box_name,
       _sessions.map((s) => s.toJson()).toList(),
     );
   }
@@ -186,7 +186,7 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    if (_loading) {
+    if (loading) {
       return const Center(child: CircularProgressIndicator());
     }
 
@@ -303,77 +303,81 @@ class _StudyLogScreenState extends State<StudyLogScreen> {
             ),
           )
         else
-          ..._sessions.where((s) => AppRange.selected.value.contains(s.date)).map((session) {
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: scheme.surface.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: scheme.outlineVariant.withValues(alpha: 0.25),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: scheme.primary.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      '${session.durationMinutes}m',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                        color: scheme.primary,
-                      ),
+          ..._sessions
+              .where((s) => AppRange.selected.value.contains(s.date))
+              .map((session) {
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: scheme.surface.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: scheme.outlineVariant.withValues(alpha: 0.25),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          session.subject,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: scheme.primary.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        if (session.topic.isNotEmpty)
-                          Text(
-                            session.topic,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        Text(
-                          _formatDate(session.date),
+                        child: Text(
+                          '${session.durationMinutes}m',
                           style: TextStyle(
-                            fontSize: 11,
-                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                            color: scheme.primary,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              session.subject,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (session.topic.isNotEmpty)
+                              Text(
+                                session.topic,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            Text(
+                              _formatDate(session.date),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined, size: 19),
+                        onPressed: () => _editSession(session),
+                      ),
+                      IconButton(
+                        icon: Icon(
+                          Icons.delete_outline,
+                          size: 19,
+                          color: scheme.error,
+                        ),
+                        onPressed: () => _deleteSession(session.id),
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.edit_outlined, size: 19),
-                    onPressed: () => _editSession(session),
-                  ),
-                  IconButton(
-                    icon: Icon(
-                      Icons.delete_outline,
-                      size: 19,
-                      color: scheme.error,
-                    ),
-                    onPressed: () => _deleteSession(session.id),
-                  ),
-                ],
-              ),
-            );
-          }),
+                );
+              }),
         const SizedBox(height: 40),
       ],
     );

@@ -1,7 +1,5 @@
-// Widgets shared by many screens.
 import 'package:flutter/material.dart';
 
-// This widget shows one statistic.
 class StatCard extends StatelessWidget {
   final IconData icon;
   final String value;
@@ -16,7 +14,6 @@ class StatCard extends StatelessWidget {
     required this.color,
   });
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -66,7 +63,6 @@ class StatCard extends StatelessWidget {
   }
 }
 
-// This widget shows a section title.
 class SectionHeading extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -79,7 +75,6 @@ class SectionHeading extends StatelessWidget {
     this.trailing,
   });
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -116,7 +111,6 @@ class SectionHeading extends StatelessWidget {
   }
 }
 
-// This widget shows a shortcut button.
 class QuickActionTile extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -133,7 +127,6 @@ class QuickActionTile extends StatelessWidget {
     this.locked = false,
   });
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

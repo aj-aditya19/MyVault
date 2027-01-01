@@ -1,20 +1,16 @@
-// Quickly logs a detected payment into the current week.
 import 'package:app/core/utils/week_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:app/core/services/storage_service.dart';
 
-// This class records captured expenses.
 class ExpenseCaptureService {
-  // This private constructor stops the class from being created.
   ExpenseCaptureService._();
 
-  static const String _boxName = 'weekly_money';
+  static const String box_name = 'myvault_weekly_money';
 
-  // This function asks you to confirm an expense.
   static Future<bool> promptExpenseConfirmation({
     required BuildContext context,
     required double amount,
-    String merchant = 'this payment',
+    String merchant = 'This Payment',
   }) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -43,10 +39,12 @@ class ExpenseCaptureService {
         );
       },
     );
-
-    if (confirmed != true) return false;
-    if (!context.mounted) return false;
-
+    if (confirmed != true) {
+      return false;
+    }
+    if (!context.mounted) {
+      return false;
+    }
     final reasonController = TextEditingController();
     final reason = await showDialog<String>(
       context: context,
@@ -63,7 +61,7 @@ class ExpenseCaptureService {
             controller: reasonController,
             autofocus: true,
             decoration: const InputDecoration(
-              hintText: 'e.g. groceries, cab, recharge',
+              hintText: 'e.g. chijji, stationary, unwanted',
             ),
           ),
           actions: [
@@ -80,25 +78,22 @@ class ExpenseCaptureService {
         );
       },
     );
-
-    await _logSpend(
+    await log_spend(
       amount: amount,
       description: (reason == null || reason.isEmpty) ? merchant : reason,
     );
     return true;
   }
 
-  // This function adds an expense to the current Fri-Thu week.
-  static Future<void> _logSpend({
+  //Adds expense
+  static Future<void> log_spend({
     required double amount,
     required String description,
   }) async {
     final now = DateTime.now();
     final weekNumber = WeekUtils.weekNumber(now);
-
-    final weeks = await StorageService.readList(_boxName);
+    final weeks = await StorageService.readList(box_name);
     var index = weeks.indexWhere((w) => WeekUtils.isSameMoneyWeek(w, now));
-
     Map<String, dynamic> week = index == -1
         ? {
             'week_number': weekNumber,
@@ -108,7 +103,6 @@ class ExpenseCaptureService {
             'spending': [],
           }
         : Map<String, dynamic>.from(weeks[index]);
-
     final spending = List<Map<String, dynamic>>.from(week['spending'] ?? []);
     spending.add({
       'desc': description,
@@ -117,13 +111,11 @@ class ExpenseCaptureService {
       'source': 'quick_capture',
     });
     week['spending'] = spending;
-
     if (index == -1) {
       weeks.add(week);
     } else {
       weeks[index] = week;
     }
-
-    await StorageService.write(_boxName, weeks);
+    await StorageService.write(box_name, weeks);
   }
 }

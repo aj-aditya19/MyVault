@@ -1,9 +1,7 @@
-// Login and sign up screen.
 import 'package:app/core/services/storage_service.dart';
 import 'package:app/core/services/sync_manager.dart';
 import 'package:flutter/material.dart';
 
-// This widget shows the login and sign up screen.
 class AuthScreen extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -20,75 +18,69 @@ class AuthScreen extends StatefulWidget {
     this.onSkip,
   });
 
-  // This function creates the state of this widget.
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
 
-// This class manages the login form.
 class _AuthScreenState extends State<AuthScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _phoneController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
-  final _resetEmailController = TextEditingController();
+  final formKey = GlobalKey<FormState>();
+  final nameController = TextEditingController();
+  final phoneController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
+  final resetEmailController = TextEditingController();
 
-  bool _isCreateAccount = false;
-  bool _isLoading = false;
+  bool isCreateAccount = false;
+  bool isLoading = false;
 
-  // This function frees the text controllers when the screen closes.
   @override
   void dispose() {
-    _nameController.dispose();
-    _phoneController.dispose();
-    _emailController.dispose();
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
-    _resetEmailController.dispose();
+    nameController.dispose();
+    phoneController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    resetEmailController.dispose();
     super.dispose();
   }
 
-  // This function helps you to log in or create an account.
   Future<void> _submit() async {
-    final valid = _formKey.currentState?.validate() ?? false;
-    if (!valid || _isLoading) return;
-
-    setState(() => _isLoading = true);
-
+    final valid = formKey.currentState?.validate() ?? false;
+    if (!valid || isLoading) {
+      return;
+    }
+    setState(() => isLoading = true);
     bool success = false;
-    if (_isCreateAccount) {
+    if (isCreateAccount) {
       success = await SyncManager.createUserWithEmailAndPassword(
-        _emailController.text,
-        _passwordController.text,
-        name: _nameController.text,
-        phoneNumber: _phoneController.text,
+        emailController.text,
+        passwordController.text,
+        name: nameController.text,
+        phoneNumber: phoneController.text,
       );
     } else {
       success = await SyncManager.signInWithEmailAndPassword(
-        _emailController.text,
-        _passwordController.text,
+        emailController.text,
+        passwordController.text,
       );
     }
-
     if (success) {
       await StorageService.syncAllBoxes();
-
       if (widget.onAuthSuccess != null) {
         await widget.onAuthSuccess!();
       }
     }
 
-    if (!mounted) return;
-
-    setState(() => _isLoading = false);
-
+    if (!mounted) {
+      return;
+    }
+    setState(() => isLoading = false);
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _isCreateAccount
+            isCreateAccount
                 ? 'Account created and data sync started.'
                 : 'Login successful. Data sync started.',
           ),
@@ -108,9 +100,8 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  // This function helps you to reset a forgotten password.
   Future<void> _openForgotPasswordDialog() async {
-    _resetEmailController.text = _emailController.text.trim();
+    resetEmailController.text = emailController.text.trim();
     final dialogFormKey = GlobalKey<FormState>();
 
     final email = await showDialog<String>(
@@ -121,7 +112,7 @@ class _AuthScreenState extends State<AuthScreen> {
           content: Form(
             key: dialogFormKey,
             child: TextFormField(
-              controller: _resetEmailController,
+              controller: resetEmailController,
               autofocus: true,
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
@@ -148,7 +139,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 if (dialogFormKey.currentState?.validate() ?? false) {
                   Navigator.pop(
                     dialogContext,
-                    _resetEmailController.text.trim(),
+                    resetEmailController.text.trim(),
                   );
                 }
               },
@@ -161,10 +152,10 @@ class _AuthScreenState extends State<AuthScreen> {
 
     if (email == null || email.isEmpty || !mounted) return;
 
-    setState(() => _isLoading = true);
+    setState(() => isLoading = true);
     final sent = await SyncManager.sendPasswordResetEmail(email);
     if (!mounted) return;
-    setState(() => _isLoading = false);
+    setState(() => isLoading = false);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -177,7 +168,6 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  // This function continues into the app without an account.
   Future<void> _skipForNow() async {
     if (widget.onSkip != null) {
       await widget.onSkip!();
@@ -187,19 +177,17 @@ class _AuthScreenState extends State<AuthScreen> {
     Navigator.of(context).maybePop(false);
   }
 
-  // This function picks the next theme.
   ThemeMode _nextThemeMode() {
     return widget.themeMode == ThemeMode.dark
         ? ThemeMode.light
         : ThemeMode.dark;
   }
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isCreateAccount ? 'Create Account' : 'Login'),
+        title: Text(isCreateAccount ? 'Create Account' : 'Login'),
         actions: [
           IconButton(
             tooltip: 'Switch Theme',
@@ -221,28 +209,28 @@ class _AuthScreenState extends State<AuthScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Form(
-                  key: _formKey,
+                  key: formKey,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        _isCreateAccount
+                        isCreateAccount
                             ? 'Create your MyVault account'
                             : 'Login to MyVault',
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                       const SizedBox(height: 16),
-                      if (_isCreateAccount) ...[
+                      if (isCreateAccount) ...[
                         TextFormField(
-                          controller: _nameController,
+                          controller: nameController,
                           textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
                             labelText: 'Name',
                             prefixIcon: Icon(Icons.person_outline),
                           ),
                           validator: (value) {
-                            if (!_isCreateAccount) return null;
+                            if (!isCreateAccount) return null;
                             if (value == null || value.trim().isEmpty) {
                               return 'Name is required';
                             }
@@ -251,7 +239,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
-                          controller: _phoneController,
+                          controller: phoneController,
                           keyboardType: TextInputType.phone,
                           textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
@@ -259,7 +247,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             prefixIcon: Icon(Icons.phone_outlined),
                           ),
                           validator: (value) {
-                            if (!_isCreateAccount) return null;
+                            if (!isCreateAccount) return null;
                             if (value == null || value.trim().isEmpty) {
                               return 'Phone number is required';
                             }
@@ -272,7 +260,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         const SizedBox(height: 12),
                       ],
                       TextFormField(
-                        controller: _emailController,
+                        controller: emailController,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
@@ -290,9 +278,9 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
-                        controller: _passwordController,
+                        controller: passwordController,
                         obscureText: true,
-                        textInputAction: _isCreateAccount
+                        textInputAction: isCreateAccount
                             ? TextInputAction.next
                             : TextInputAction.done,
                         decoration: const InputDecoration(
@@ -309,21 +297,21 @@ class _AuthScreenState extends State<AuthScreen> {
                           return null;
                         },
                       ),
-                      if (!_isCreateAccount) ...[
+                      if (!isCreateAccount) ...[
                         Align(
                           alignment: Alignment.centerRight,
                           child: TextButton(
-                            onPressed: _isLoading
+                            onPressed: isLoading
                                 ? null
                                 : _openForgotPasswordDialog,
                             child: const Text('Forgot password?'),
                           ),
                         ),
                       ],
-                      if (_isCreateAccount) ...[
+                      if (isCreateAccount) ...[
                         const SizedBox(height: 12),
                         TextFormField(
-                          controller: _confirmPasswordController,
+                          controller: confirmPasswordController,
                           obscureText: true,
                           textInputAction: TextInputAction.done,
                           decoration: const InputDecoration(
@@ -331,11 +319,11 @@ class _AuthScreenState extends State<AuthScreen> {
                             prefixIcon: Icon(Icons.lock_reset_outlined),
                           ),
                           validator: (value) {
-                            if (!_isCreateAccount) return null;
+                            if (!isCreateAccount) return null;
                             if (value == null || value.isEmpty) {
                               return 'Please confirm your password';
                             }
-                            if (value != _passwordController.text) {
+                            if (value != passwordController.text) {
                               return 'Passwords do not match';
                             }
                             return null;
@@ -344,8 +332,8 @@ class _AuthScreenState extends State<AuthScreen> {
                       ],
                       const SizedBox(height: 16),
                       FilledButton(
-                        onPressed: _isLoading ? null : _submit,
-                        child: _isLoading
+                        onPressed: isLoading ? null : _submit,
+                        child: isLoading
                             ? const SizedBox(
                                 width: 20,
                                 height: 20,
@@ -354,20 +342,20 @@ class _AuthScreenState extends State<AuthScreen> {
                                 ),
                               )
                             : Text(
-                                _isCreateAccount ? 'Create Account' : 'Login',
+                                isCreateAccount ? 'Create Account' : 'Login',
                               ),
                       ),
                       const SizedBox(height: 8),
                       TextButton(
-                        onPressed: _isLoading
+                        onPressed: isLoading
                             ? null
                             : () {
                                 setState(() {
-                                  _isCreateAccount = !_isCreateAccount;
+                                  isCreateAccount = !isCreateAccount;
                                 });
                               },
                         child: Text(
-                          _isCreateAccount
+                          isCreateAccount
                               ? 'Already have an account? Login'
                               : 'New user? Create account',
                         ),
@@ -375,7 +363,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       if (widget.allowSkip) ...[
                         const SizedBox(height: 2),
                         TextButton.icon(
-                          onPressed: _isLoading ? null : _skipForNow,
+                          onPressed: isLoading ? null : _skipForNow,
                           icon: const Icon(Icons.skip_next_rounded),
                           label: const Text('Use without account (Skip)'),
                         ),

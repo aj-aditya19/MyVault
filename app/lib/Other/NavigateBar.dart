@@ -1,10 +1,8 @@
-// Bottom or side navigation between main sections.
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:app/core/widgets/pin_gate.dart';
 import 'package:app/core/utils/responsive.dart';
 
-// This class holds the data of one navigation item.
 class NavItemData {
   final IconData icon;
   final String label;
@@ -17,7 +15,6 @@ class NavItemData {
   });
 }
 
-// This widget shows the navigation bar.
 class Navigatebar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -28,10 +25,11 @@ class Navigatebar extends StatelessWidget {
     required this.onTap,
   });
 
-  // This function returns the icon for a navigation item.
-  Widget _iconFor(NavItemData item, ColorScheme scheme) {
+  Widget iconFor(NavItemData item, ColorScheme scheme) {
     final icon = Icon(item.icon);
-    if (!item.locked) return icon;
+    if (!item.locked) {
+      return icon;
+    }
     return Badge(
       label: const Icon(Icons.lock_rounded, size: 9, color: Colors.white),
       backgroundColor: scheme.error,
@@ -39,10 +37,9 @@ class Navigatebar extends StatelessWidget {
     );
   }
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
-    const List<NavItemData> _navItems = [
+    const List<NavItemData> navItems = [
       NavItemData(
         icon: Icons.dashboard_rounded,
         label: 'Dashboard',
@@ -67,7 +64,7 @@ class Navigatebar extends StatelessWidget {
         minExtendedWidth: 180,
         selectedIndex: currentIndex,
         onDestinationSelected: (index) async {
-          final item = _navItems[index];
+          final item = navItems[index];
 
           if (item.locked) {
             final unlocked = await ensureSectionUnlocked(
@@ -75,16 +72,18 @@ class Navigatebar extends StatelessWidget {
               sectionName: item.label,
             );
 
-            if (!unlocked) return;
+            if (!unlocked) {
+              return;
+            }
           }
 
           onTap(index);
         },
         labelType: extended ? null : NavigationRailLabelType.all,
-        destinations: _navItems
+        destinations: navItems
             .map(
               (item) => NavigationRailDestination(
-                icon: _iconFor(item, scheme),
+                icon: iconFor(item, scheme),
                 label: Text(item.label),
               ),
             )
@@ -110,7 +109,7 @@ class Navigatebar extends StatelessWidget {
               backgroundColor: Colors.transparent,
               selectedIndex: currentIndex,
               onDestinationSelected: (index) async {
-                final item = _navItems[index];
+                final item = navItems[index];
 
                 if (item.locked) {
                   final unlocked = await ensureSectionUnlocked(
@@ -118,15 +117,17 @@ class Navigatebar extends StatelessWidget {
                     sectionName: item.label,
                   );
 
-                  if (!unlocked) return;
+                  if (!unlocked) {
+                    return;
+                  }
                 }
 
                 onTap(index);
               },
-              destinations: _navItems
+              destinations: navItems
                   .map(
                     (item) => NavigationDestination(
-                      icon: _iconFor(item, scheme),
+                      icon: iconFor(item, scheme),
                       label: item.label,
                     ),
                   )

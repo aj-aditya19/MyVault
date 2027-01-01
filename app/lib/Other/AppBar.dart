@@ -1,8 +1,6 @@
-// Top app bar with theme and schedule buttons.
 import 'package:app/Screens/Schedule/schedule_screen.dart';
 import 'package:flutter/material.dart';
 
-// This widget shows the app bar at the top of the screen.
 class Appbar extends StatelessWidget implements PreferredSizeWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -17,28 +15,23 @@ class Appbar extends StatelessWidget implements PreferredSizeWidget {
     required this.onLoginRequested,
   });
 
-  // This function picks the next theme (system, light or dark).
   ThemeMode _nextThemeMode() {
     return themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
   }
 
-  // This function returns the icon for the current theme.
   IconData _themeIcon() {
     return themeMode == ThemeMode.dark
         ? Icons.light_mode_rounded
         : Icons.dark_mode_rounded;
   }
 
-  // This function opens the schedule screen.
-  Future<void> _openSchedule(BuildContext context) async {
-  Navigator.push(
-    context,
-    MaterialPageRoute(builder: (context) => 
-    const ScheduleScreen()),
-  );
+  Future<void> openSchedule(BuildContext context) async {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const ScheduleScreen()),
+    );
   }
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -66,7 +59,7 @@ class Appbar extends StatelessWidget implements PreferredSizeWidget {
         ),
         IconButton(
           tooltip: 'Schedule (locked)',
-          onPressed: () => _openSchedule(context),
+          onPressed: () => openSchedule(context),
           icon: const Icon(Icons.calendar_month_rounded),
         ),
         const SizedBox(width: 6),
@@ -74,7 +67,6 @@ class Appbar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  // This function tells Flutter the height of the app bar.
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }

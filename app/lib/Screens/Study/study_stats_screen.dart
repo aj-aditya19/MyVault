@@ -20,7 +20,7 @@ class StudyStatsScreen extends StatefulWidget {
 
 // This class manages the study figures.
 class _StudyStatsScreenState extends State<StudyStatsScreen> {
-  bool _loading = true;
+  bool loading = true;
   List<StudySession> _sessions = [];
 
   // This function redraws the screen when the range changes.
@@ -38,15 +38,15 @@ class _StudyStatsScreenState extends State<StudyStatsScreen> {
   void initState() {
     super.initState();
     AppRange.selected.addListener(_onRange);
-    _load();
+    load();
   }
 
   // This function reads saved sessions.
-  Future<void> _load() async {
+  Future<void> load() async {
     final raw = await StorageService.readList('study_sessions');
     setState(() {
       _sessions = raw.map(StudySession.fromJson).toList();
-      _loading = false;
+      loading = false;
     });
   }
 
@@ -71,7 +71,7 @@ class _StudyStatsScreenState extends State<StudyStatsScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    if (_loading) {
+    if (loading) {
       return const Center(child: CircularProgressIndicator());
     }
 

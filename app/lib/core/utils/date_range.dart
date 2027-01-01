@@ -1,8 +1,6 @@
-// Date range used to filter tasks, study and money data.
 import 'package:app/core/utils/week_utils.dart';
 import 'package:flutter/material.dart';
 
-// This lists the ranges you can choose.
 enum RangeType {
   thisYear('This year'),
   today('Today'),
@@ -21,19 +19,16 @@ enum RangeType {
   final String label;
 }
 
-// This class holds the selected range. Both end days are included.
 class AppRange {
   const AppRange(this.type, [this.custom]);
 
   final RangeType type;
   final DateTimeRange? custom;
-
-  // The range shared by all screens. The app opens with this year.
   static final ValueNotifier<AppRange> selected = ValueNotifier(
     const AppRange(RangeType.thisYear),
   );
 
-  // This function returns the first and last day of the range.
+  //Return the first and last day of the range
   DateTimeRange get days {
     final now = DateTime.now();
     final y = now.year, m = now.month, d = now.day;
@@ -74,44 +69,47 @@ class AppRange {
     }
   }
 
-  // This function returns the text shown for the range.
+  // Return text shown for the range
   String get label {
-    if (type != RangeType.custom || custom == null) return type.label;
+    if (type != RangeType.custom || custom == null) {
+      return type.label;
+    }
     String f(DateTime x) => '${x.day}/${x.month}/${x.year}';
     return '${f(custom!.start)} - ${f(custom!.end)}';
   }
 
-  // This function checks if a date is inside the range.
+  // Check if a date is inside the range
   bool contains(DateTime date) {
     final day = DateTime(date.year, date.month, date.day);
     return !day.isBefore(days.start) && !day.isAfter(days.end);
   }
 
-  // This function checks if a saved task day such as "2027-1-1" is inside.
+  // Check saved date is inside the range
   bool containsKey(String key) {
     final p = key.split('-').map(int.tryParse).toList();
-    if (p.length != 3 || p.contains(null)) return false;
+    if (p.length != 3 || p.contains(null)) {
+      return false;
+    }
     return contains(DateTime(p[0]!, p[1]!, p[2]!));
   }
 
-  // This function checks if any day of a saved week is inside the range.
+  // Check if any day of a saved week is inside the range
   bool overlapsWeek(int year, int number) {
     final start = WeekUtils.startOfWeekNumber(year, number);
     final end = DateTime(start.year, start.month, start.day + 6);
     return !end.isBefore(days.start) && !start.isAfter(days.end);
   }
 
-  // This function checks a weekly task key such as "Week-1 (2027)".
+  // Check if a weekly task key is inside the range
   bool containsWeekKey(String key) {
     final match = RegExp(r'Week-(\d+) \((\d+)\)').firstMatch(key);
-    if (match == null) return false;
-    return overlapsWeek(
-      int.parse(match.group(2)!),
-      int.parse(match.group(1)!),
-    );
+    if (match == null) {
+      return false;
+    }
+    return overlapsWeek(int.parse(match.group(2)!), int.parse(match.group(1)!));
   }
 
-  // This function returns the expenses of a saved week that are in the range.
+  // Check the expenses of a saved week that are in the range
   List spendingOf(Map week) {
     final start = WeekUtils.startOfWeekNumber(
       week['week_year'] ?? 2026,

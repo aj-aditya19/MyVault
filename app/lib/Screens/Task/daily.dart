@@ -25,11 +25,11 @@ class DailyTask extends StatefulWidget {
 
 // This class manages daily tasks.
 class _DailyTaskState extends State<DailyTask> {
-  static const _boxName = 'tasks';
+  static const box_name = 'tasks';
   static final _uuid = Uuid();
 
   Map<String, List<TaskItem>> _allTasks = {};
-  bool _loading = true;
+  bool loading = true;
   DateTime _selectedDate = DateTime.now();
 
   final TextEditingController _searchController = TextEditingController();
@@ -58,7 +58,7 @@ class _DailyTaskState extends State<DailyTask> {
   @override
   void initState() {
     super.initState();
-    _load();
+    load();
   }
 
   // This function frees resources when the screen closes.
@@ -69,8 +69,8 @@ class _DailyTaskState extends State<DailyTask> {
   }
 
   // This function reads saved tasks.
-  Future<void> _load() async {
-    final raw = await StorageService.readMap(_boxName);
+  Future<void> load() async {
+    final raw = await StorageService.readMap(box_name);
     final parsed = <String, List<TaskItem>>{};
     bool needsMigrationSave = false;
 
@@ -92,7 +92,7 @@ class _DailyTaskState extends State<DailyTask> {
 
     setState(() {
       _allTasks = parsed;
-      _loading = false;
+      loading = false;
     });
 
     if (needsMigrationSave) await _persist();
@@ -104,7 +104,7 @@ class _DailyTaskState extends State<DailyTask> {
       for (final entry in _allTasks.entries)
         entry.key: entry.value.map((t) => t.toJson()).toList(),
     };
-    await StorageService.write(_boxName, payload);
+    await StorageService.write(box_name, payload);
     await DailyReminderService.schedule();
   }
 
@@ -264,7 +264,7 @@ class _DailyTaskState extends State<DailyTask> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    if (_loading) {
+    if (loading) {
       return const Center(child: CircularProgressIndicator());
     }
 

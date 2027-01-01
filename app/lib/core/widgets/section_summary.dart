@@ -1,64 +1,53 @@
-// Totals shown at the top of the study, task and money sections.
 import 'package:app/core/services/storage_service.dart';
 import 'package:app/core/utils/date_range.dart';
 import 'package:app/core/utils/week_utils.dart';
 import 'package:app/core/widgets/range_selector.dart';
 import 'package:flutter/material.dart';
 
-// This lists the sections that have totals.
 enum SummarySection { study, task, money }
 
-// This widget shows the totals of one section for the chosen range.
 class SectionSummary extends StatefulWidget {
   const SectionSummary({super.key, required this.section});
 
   final SummarySection section;
 
-  // This function creates the state of this widget.
   @override
   State<SectionSummary> createState() => _SectionSummaryState();
 }
 
-// This class calculates the totals and keeps them up to date.
 class _SectionSummaryState extends State<SectionSummary> {
   Map<String, String> _stats = {};
 
-  // This function loads the totals and listens for changes.
   @override
   void initState() {
     super.initState();
-    AppRange.selected.addListener(_load);
-    StorageService.revision.addListener(_load);
-    _load();
+    AppRange.selected.addListener(load);
+    StorageService.revision.addListener(load);
+    load();
   }
 
-  // This function stops listening when the widget closes.
   @override
   void dispose() {
-    AppRange.selected.removeListener(_load);
-    StorageService.revision.removeListener(_load);
+    AppRange.selected.removeListener(load);
+    StorageService.revision.removeListener(load);
     super.dispose();
   }
 
-  // This function reads the data and refreshes the totals.
-  Future<void> _load() async {
+  Future<void> load() async {
     final range = AppRange.selected.value;
     final stats = switch (widget.section) {
-      SummarySection.study => await _study(range),
-      SummarySection.task => await _tasks(range),
-      SummarySection.money => await _money(range),
+      SummarySection.study => await study(range),
+      SummarySection.task => await tasks(range),
+      SummarySection.money => await money(range),
     };
-    // Ignore the result if the range changed while loading.
     if (mounted && range == AppRange.selected.value) {
       setState(() => _stats = stats);
     }
   }
 
-  // This function divides safely, returning 0 when there is nothing.
   double _average(num total, int count) => count == 0 ? 0 : total / count;
 
-  // This function calculates study hours and averages.
-  Future<Map<String, String>> _study(AppRange range) async {
+  Future<Map<String, String>> study(AppRange range) async {
     var minutes = 0;
     var sessions = 0;
     final days = <String>{};
@@ -72,13 +61,15 @@ class _SectionSummaryState extends State<SectionSummary> {
     final hours = minutes / 60;
     return {
       'Hours studied': hours.toStringAsFixed(1),
-      'Avg hours per study day': _average(hours, days.length).toStringAsFixed(1),
+      'Avg hours per study day': _average(
+        hours,
+        days.length,
+      ).toStringAsFixed(1),
       'Sessions': '$sessions',
     };
   }
 
-  // This function counts completed daily and weekly tasks.
-  Future<Map<String, String>> _tasks(AppRange range) async {
+  Future<Map<String, String>> tasks(AppRange range) async {
     var total = 0;
     var done = 0;
     var dailyDone = 0;
@@ -94,7 +85,7 @@ class _SectionSummaryState extends State<SectionSummary> {
       days++;
     });
 
-    final weekly = await StorageService.readMap('weekly_tasks');
+    final weekly = await StorageService.readMap('weeklytasks');
     weekly.forEach((key, value) {
       if (value is! List || !range.containsWeekKey(key)) return;
       total += value.length;
@@ -108,12 +99,11 @@ class _SectionSummaryState extends State<SectionSummary> {
     };
   }
 
-  // This function calculates money spent and averages.
-  Future<Map<String, String>> _money(AppRange range) async {
+  Future<Map<String, String>> money(AppRange range) async {
     num spent = 0;
     final days = <String>{};
     final weeks = <String>{};
-    for (final week in await StorageService.readList('weekly_money')) {
+    for (final week in await StorageService.readList('weeklymoney')) {
       for (final item in range.spendingOf(week)) {
         spent += item['amount'] as num? ?? 0;
         final date =
@@ -143,7 +133,6 @@ class _SectionSummaryState extends State<SectionSummary> {
     };
   }
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

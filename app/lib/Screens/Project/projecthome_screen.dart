@@ -17,9 +17,9 @@ class Projecthome extends StatefulWidget {
 // This class manages the project list.
 class _ProjecthomeState extends State<Projecthome> {
   List<Map<String, String>> projects = [];
-  bool _loading = true;
+  bool loading = true;
 
-  static const String _boxName = 'project_ideas';
+  static const String box_name = 'project_ideas';
 
   // This function loads projects when the screen opens.
   @override
@@ -31,7 +31,7 @@ class _ProjecthomeState extends State<Projecthome> {
   // This function reads saved projects, including old files.
   Future<void> initFile() async {
     List<Map<String, dynamic>> decoded = await StorageService.readList(
-      _boxName,
+      box_name,
     );
 
     if (decoded.isEmpty) {
@@ -52,12 +52,12 @@ class _ProjecthomeState extends State<Projecthome> {
         .toList();
 
     if (!mounted) return;
-    setState(() => _loading = false);
+    setState(() => loading = false);
   }
 
   // This function saves the projects.
   Future<void> saveProjects() async {
-    await StorageService.write(_boxName, projects);
+    await StorageService.write(box_name, projects);
   }
 
   // This function adds a new project.
@@ -115,7 +115,7 @@ class _ProjecthomeState extends State<Projecthome> {
         },
         child: const Icon(Icons.add),
       ),
-      body: _loading
+      body: loading
           ? const Center(child: CircularProgressIndicator())
           : projects.isEmpty
           ? Center(

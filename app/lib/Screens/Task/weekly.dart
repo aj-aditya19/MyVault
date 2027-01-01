@@ -17,7 +17,7 @@ class _WeeklyTaskState extends State<WeeklyTask> {
 
   Map<String, List<Map<String, dynamic>>> allWeeklyTasks = {};
 
-  static const String _boxName = 'weekly_tasks';
+  static const String box_name = 'weekly_tasks';
 
   // Uses the centralized test date.
   String get currentWeekKey => WeekUtils.taskKey(WeekUtils.now);
@@ -27,7 +27,7 @@ class _WeeklyTaskState extends State<WeeklyTask> {
   }
 
   Future<void> initFile() async {
-    Map<String, dynamic> decoded = await StorageService.readMap(_boxName);
+    Map<String, dynamic> decoded = await StorageService.readMap(box_name);
 
     if (decoded.isEmpty) {
       final dir = await getApplicationDocumentsDirectory();
@@ -37,7 +37,7 @@ class _WeeklyTaskState extends State<WeeklyTask> {
 
       if (legacy is Map && legacy.isNotEmpty) {
         decoded = Map<String, dynamic>.from(legacy);
-        await StorageService.write(_boxName, decoded);
+        await StorageService.write(box_name, decoded);
       }
     }
 
@@ -58,7 +58,7 @@ class _WeeklyTaskState extends State<WeeklyTask> {
   }
 
   Future<void> saveTasks() async {
-    await StorageService.write(_boxName, allWeeklyTasks);
+    await StorageService.write(box_name, allWeeklyTasks);
     await DailyReminderService.schedule();
   }
 

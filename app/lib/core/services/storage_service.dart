@@ -1,6 +1,6 @@
-// Encrypted local storage with cloud sync.
 import 'package:flutter/foundation.dart';
 import 'dart:async';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,22 +8,19 @@ import 'package:app/core/services/sync_manager.dart';
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:path_provider/path_provider.dart';
 
-// This class saves and reads app data.
 class StorageService {
-  // This private constructor stops the class from being created.
   StorageService._();
+  static final String key32 =
+      dotenv.env['32_LENGTH_KEY'] ?? 'my 32 length key................';
 
-  // This value goes up whenever data changes, so totals can refresh.
+  //Value changes when, data changes, so totals can refresh
   static final ValueNotifier<int> revision = ValueNotifier(0);
-
-  static final encrypt.Key _key = encrypt.Key.fromUtf8(
-    'my 32 length key................',
-  );
+  static final encrypt.Key _key = encrypt.Key.fromUtf8(key32);
+  // static final encrypt.Key _key = encrypt.Key.fromUtf8('my 32 length key................');
   static final encrypt.Encrypter _encrypter = encrypt.Encrypter(
     encrypt.AES(_key),
   );
 
-  // This function encrypts text before saving.
   static String encryptData(String data) {
     final iv = encrypt.IV.fromSecureRandom(16);
     final encrypted = _encrypter.encrypt(data, iv: iv);
@@ -31,7 +28,6 @@ class StorageService {
     return base64Encode(combined);
   }
 
-  // This function decrypts saved text.
   static String decryptData(String base64Data) {
     final combined = base64Decode(base64Data);
     final iv = encrypt.IV(combined.sublist(0, 16));
@@ -40,21 +36,22 @@ class StorageService {
     return _encrypter.decrypt(encrypted, iv: iv);
   }
 
-  // This function returns the file of a data box.
-  static Future<File> _fileFor(String boxName) async {
+  //Use to return file of a data box
+  static Future<File> fileFor(String boxName) async {
     final dir = await getApplicationDocumentsDirectory();
     final myVaultDir = Directory('${dir.path}/MyVault');
     await myVaultDir.create(recursive: true);
     return File('${myVaultDir.path}/$boxName.box.txt');
   }
 
-  // This function extracts the value from the saved format.
+  //Extract value from the saved format
   static dynamic normalizeStoredValue(
     dynamic decoded, {
     required dynamic fallback,
   }) {
-    if (decoded == null) return fallback;
-
+    if (decoded == null) {
+      return fallback;
+    }
     if (decoded is Map) {
       final map = Map<String, dynamic>.from(decoded);
       if (map.containsKey('value')) {
@@ -65,25 +62,23 @@ class StorageService {
       }
       return map;
     }
-
-    if (decoded is List) return decoded;
+    if (decoded is List) {
+      return decoded;
+    }
     return fallback;
   }
 
-  // This function reads a data box, or returns the fallback.
+  //Reads a data box, or returns the fallback.
   static Future<T> read<T>(String boxName, T fallback) async {
     try {
-      final file = await _fileFor(boxName);
-
+      final file = await fileFor(boxName);
       Map<String, dynamic> localEnvelope = {
         'value': fallback,
         'updatedAt': 0,
         'updatedBy': 'local-device',
       };
-
       if (await file.exists()) {
         final content = await file.readAsString();
-
         if (content.isNotEmpty) {
           try {
             final decrypted = decryptData(content);
@@ -126,7 +121,6 @@ class StorageService {
 
       if (SyncManager.isSignedIn) {
         final remoteSnapshot = await SyncManager.pullRemoteSnapshot(boxName);
-
         if (remoteSnapshot != null) {
           final merged = SyncManager.resolveMerge(
             localEnvelope,
@@ -135,16 +129,13 @@ class StorageService {
 
           if (merged is Map) {
             final mergedMap = Map<String, dynamic>.from(merged);
-
             final mergedValue = mergedMap['value'] ?? fallback;
-
-            await _writeLocalOnly(
+            await writeLocalOnly(
               boxName,
               mergedValue,
-              updatedAt: _updatedAtOf(mergedMap),
+              updatedAt: updatedAtOf(mergedMap),
               updatedBy: mergedMap['updatedBy']?.toString(),
             );
-
             return mergedValue as T;
           }
         }
@@ -156,66 +147,63 @@ class StorageService {
     }
   }
 
-  // This function saves cloud data on the device.
+  //Save cloud data on the device.
   static Future<void> saveRemoteBox(
     String boxName,
     Map<String, dynamic> envelope,
   ) async {
     try {
       final value = envelope['value'];
-
       final updatedAt = envelope['updatedAt'];
       final updatedBy = envelope['updatedBy'];
-
-      final file = await _fileFor(boxName);
-
+      final file = await fileFor(boxName);
       final localEnvelope = {
         'value': value,
         'updatedAt': updatedAt ?? 0,
         'updatedBy': updatedBy ?? 'remote-device',
       };
-
       await file.writeAsString(encryptData(jsonEncode(localEnvelope)));
       revision.value++;
     } catch (_) {}
   }
 
-  // This function returns when data was last changed.
-  static int _updatedAtOf(Map<String, dynamic> envelope) {
+  // update when data changes, so totals can refresh
+  static int updatedAtOf(Map<String, dynamic> envelope) {
     final value = envelope['updatedAt'];
-
-    if (value is int) return value;
-    if (value is num) return value.toInt();
-    if (value is String) return int.tryParse(value) ?? 0;
-
+    if (value is int) {
+      return value;
+    }
+    if (value is num) {
+      return value.toInt();
+    }
+    if (value is String) {
+      return int.tryParse(value) ?? 0;
+    }
     return 0;
   }
 
-  // This function saves data only on the device.
-  static Future<void> _writeLocalOnly(
+  // Write data locally
+  static Future<void> writeLocalOnly(
     String boxName,
     dynamic value, {
     required int updatedAt,
     String? updatedBy,
   }) async {
-    final file = await _fileFor(boxName);
-
+    final file = await fileFor(boxName);
     final envelope = {
       'value': value,
       'updatedAt': updatedAt,
       'updatedBy': updatedBy ?? 'remote-device',
     };
-
     await file.writeAsString(encryptData(jsonEncode(envelope)));
   }
 
-  // This function saves data on the device and syncs it.
+  // Sync the data of device to cloud
   static Future<void> write(String boxName, dynamic value) async {
-    final file = await _fileFor(boxName);
+    final file = await fileFor(boxName);
     if (!await file.exists()) {
       await file.create(recursive: true);
     }
-
     final envelope = SyncManager.createSyncEnvelope(
       value,
       userId: SyncManager.currentUserId,
@@ -239,7 +227,7 @@ class StorageService {
       SyncManager.syncLocalBox(
         boxName,
         value,
-        updatedAt: _updatedAtOf(envelope),
+        updatedAt: updatedAtOf(envelope),
         updatedBy: envelope['updatedBy']?.toString(),
       ),
     );
@@ -287,7 +275,7 @@ class StorageService {
         if (decoded is Map) {
           final decodedMap = Map<String, dynamic>.from(decoded);
           if (decodedMap.containsKey('updatedAt')) {
-            preservedUpdatedAt = _updatedAtOf(decodedMap);
+            preservedUpdatedAt = updatedAtOf(decodedMap);
           }
           preservedUpdatedBy = decodedMap['updatedBy']?.toString();
         }
@@ -349,7 +337,7 @@ class StorageService {
     Map<String, dynamic> remoteEnvelope,
   ) async {
     try {
-      final file = await _fileFor(boxName);
+      final file = await fileFor(boxName);
 
       Map<String, dynamic>? localEnvelope;
 

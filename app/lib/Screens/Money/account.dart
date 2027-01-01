@@ -25,7 +25,7 @@ class _AccountState extends State<Account> {
 
   List<Map<String, dynamic>> transactions = [];
 
-  static const String _boxName = 'account_data';
+  static const String box_name = 'account_data';
 
   // This function loads account data when the screen opens.
   @override
@@ -36,7 +36,7 @@ class _AccountState extends State<Account> {
 
   // This function saves the balance and sectors.
   Future<void> saveData() async {
-    await StorageService.write(_boxName, {
+    await StorageService.write(box_name, {
       "balance": totalBalance,
       "transactions": transactions,
     });
@@ -45,7 +45,7 @@ class _AccountState extends State<Account> {
   // This function loads the saved balance and sectors.
   Future<void> loadData() async {
     try {
-      Map<String, dynamic> data = await StorageService.readMap(_boxName);
+      Map<String, dynamic> data = await StorageService.readMap(box_name);
 
       if (data.isEmpty) {
         final dir = await getApplicationDocumentsDirectory();
@@ -54,7 +54,7 @@ class _AccountState extends State<Account> {
         );
         if (legacy is Map && legacy.isNotEmpty) {
           data = Map<String, dynamic>.from(legacy);
-          await StorageService.write(_boxName, data);
+          await StorageService.write(box_name, data);
         }
       }
 

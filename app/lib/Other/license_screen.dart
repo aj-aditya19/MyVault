@@ -1,11 +1,8 @@
-// License information screen.
 import 'package:flutter/material.dart';
 
-// This widget shows the license details.
 class LicenseScreen extends StatelessWidget {
   const LicenseScreen({super.key});
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

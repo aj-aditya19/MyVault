@@ -1,0 +1,128 @@
+Services 
+
+Notification - 
+- NotificationService._() = stop being creating from outside
+- _channelid = myvault_reminders
+- _channelname = MyVault Reminders
+- _channelDescription = Task, schedule, and study reminders from MyVault
+- dailysummaryid = 900000 
+- can't send notification to Web, only for android, ios, windows.
+- schedule notification - id, title, body, when
+- schedule daily notification - id, title, body, hour, minute
+- functions - 
+cancel(id), cancelall(), shownow(title, body), scheduledailysummary(body, hour, minute), scheduleRecurringAt(id, title, body, hour, minute), scheduleAt(id, title, body, when)
+- container - NotificationDetails
+- initialized = use to state that notification is initialized by which we didn't initialized notification again and again.
+
+DailyReminder - 
+- DailyReminderService._() = stop being creating from outside again.
+- task_notification_baseId, money_nofitication_baseId, schedule_notification_baseId = 910000, 920000, 930000
+- functions = schedule(), _syncTasks(now, motiviation), _syncMoney(now, motiviation), _scheduleSlots(baseId, times, title, body), cancelSlots(baseId, count), cancelAll(), 
+
+ExpenseCapture - 
+boxname
+container - promptexpenseconfirmation( context, amount), log_spend(amount, description), 
+
+Motivation-
+messageload(), getRandomeMessage(), 
+
+Pin-Service-
+pin_is_already_set_or_not(), setPin(), removePin(), verifyPin(), authenticateWithPin(pint), locknow(), disablesecurity(),
+
+StorageService-
+encryptData(data), decryptData(base64Data), fileFor(boxName), saveRemoteBox(boxname, envelope), updateatof(envelope), writelocalonly(boxname, value, updateAt, updateBy), 
+
+Firebase-
+
+
+Sync-manager
+manges userlogin, creatuser, sendpasswordresetemail, and more things.
+Send link to user to reset password. 
+
+---------------------------------------------
+Core
+
+Schedule_event - 
+toJson - id, title, subtitle, date, start, end, category, isDone.
+
+Study Sessions- 
+id, subject, topic, durationMinutes, notes, date
+
+Task - 
+TaskPriority - high, medium, lwo
+Taskitem - id, title, description, priority, duedate, reminderAt, tags, isDone, createdAt, completedAt, daykey
+
+-------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- needed to change - com.example.myvault
+
+

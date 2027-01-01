@@ -18,17 +18,17 @@ class _StreakScreenState extends State<StreakScreen> {
   final List<DateTime> _studyDays = [];
   final List<DateTime> _earnDays = [];
   bool _monthly = false;
-  bool _loading = true;
+  bool loading = true;
 
   // This function loads the data when the screen opens.
   @override
   void initState() {
     super.initState();
-    _load();
+    load();
   }
 
   // This function finds the days that count for each streak.
-  Future<void> _load() async {
+  Future<void> load() async {
     final tasks = await StorageService.readMap('tasks');
     tasks.forEach((key, value) {
       final p = key.split('-').map(int.tryParse).toList();
@@ -53,7 +53,7 @@ class _StreakScreenState extends State<StreakScreen> {
       if (date != null) _earnDays.add(date);
     }
 
-    if (mounted) setState(() => _loading = false);
+    if (mounted) setState(() => loading = false);
   }
 
   // This function builds one streak card.
@@ -78,7 +78,7 @@ class _StreakScreenState extends State<StreakScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Streaks')),
-      body: _loading
+      body: loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.all(12),

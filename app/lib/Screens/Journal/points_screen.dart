@@ -9,7 +9,7 @@ class PointsScreen extends StatelessWidget {
   const PointsScreen({super.key});
 
   // This function reads the JSON file.
-  Future<Map<String, dynamic>> _load() async {
+  Future<Map<String, dynamic>> load() async {
     final text = await rootBundle.loadString('assets/points.json');
     return Map<String, dynamic>.from(jsonDecode(text));
   }
@@ -41,7 +41,7 @@ class PointsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('My Points')),
       body: FutureBuilder<Map<String, dynamic>>(
-        future: _load(),
+        future: load(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return const Center(child: Text('Could not read points.json'));

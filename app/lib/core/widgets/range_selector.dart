@@ -1,12 +1,9 @@
-// Button to choose which dates are shown.
 import 'package:app/core/utils/date_range.dart';
 import 'package:flutter/material.dart';
 
-// This widget shows the range menu.
 class RangeSelector extends StatelessWidget {
   const RangeSelector({super.key});
 
-  // This function applies the chosen range, asking for dates if needed.
   Future<void> _select(BuildContext context, RangeType type) async {
     if (type != RangeType.custom) {
       AppRange.selected.value = AppRange(type);
@@ -22,7 +19,6 @@ class RangeSelector extends StatelessWidget {
     }
   }
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<AppRange>(

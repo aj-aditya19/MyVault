@@ -1,12 +1,8 @@
-// Categories of schedule events.
 import 'package:flutter/material.dart';
 
-// This lists the event categories.
 enum ScheduleCategory { study, project, personal, fitness, other }
 
-// This adds a name, color and icon to each category.
 extension ScheduleCategoryX on ScheduleCategory {
-  // This function returns the category name.
   String get label {
     switch (this) {
       case ScheduleCategory.study:
@@ -22,7 +18,6 @@ extension ScheduleCategoryX on ScheduleCategory {
     }
   }
 
-  // This function returns the category color.
   Color get color {
     switch (this) {
       case ScheduleCategory.study:
@@ -38,7 +33,6 @@ extension ScheduleCategoryX on ScheduleCategory {
     }
   }
 
-  // This function returns the category icon.
   IconData get icon {
     switch (this) {
       case ScheduleCategory.study:
@@ -54,7 +48,7 @@ extension ScheduleCategoryX on ScheduleCategory {
     }
   }
 
-  // This function turns saved text into a category.
+  //Turns text into category
   static ScheduleCategory fromString(String? value) {
     return ScheduleCategory.values.firstWhere(
       (c) => c.name == value,

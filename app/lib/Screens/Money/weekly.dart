@@ -31,7 +31,7 @@ class _WeeklyState extends State<Weekly> {
   int weekNumber = 0;
   int weekYear = 0;
 
-  static const String _boxName = 'weekly_money';
+  static const String box_name = 'weekly_money';
 
   // This function adds up all spending of the week.
   double get totalSpent => weeklySpending.fold<double>(
@@ -105,8 +105,8 @@ class _WeeklyState extends State<Weekly> {
   }
 
   // This function reads all saved weeks, including old files.
-  Future<List<Map<String, dynamic>>> _loadAllWeeks() async {
-    List<Map<String, dynamic>> weeks = await StorageService.readList(_boxName);
+  Future<List<Map<String, dynamic>>> loadAllWeeks() async {
+    List<Map<String, dynamic>> weeks = await StorageService.readList(box_name);
 
     if (weeks.isEmpty) {
       final dir = await getApplicationDocumentsDirectory();
@@ -118,7 +118,7 @@ class _WeeklyState extends State<Weekly> {
             .whereType<Map>()
             .map((e) => Map<String, dynamic>.from(e))
             .toList();
-        await StorageService.write(_boxName, weeks);
+        await StorageService.write(box_name, weeks);
       }
     }
 
@@ -131,7 +131,7 @@ class _WeeklyState extends State<Weekly> {
     weekNumber = WeekUtils.weekNumber(now);
     weekYear = WeekUtils.weekYear(now);
 
-    final weeks = await _loadAllWeeks();
+    final weeks = await loadAllWeeks();
 
     final currentWeek = weeks.firstWhere(
       (w) => WeekUtils.isSameMoneyWeek(w, now),
@@ -155,7 +155,7 @@ class _WeeklyState extends State<Weekly> {
 
   // This function saves the current week.
   Future<void> saveWeeklyData() async {
-    final weeks = await StorageService.readList(_boxName);
+    final weeks = await StorageService.readList(box_name);
 
     final newWeek = {
       "week_number": weekNumber,
@@ -177,7 +177,7 @@ class _WeeklyState extends State<Weekly> {
       weeks.add(newWeek);
     }
 
-    await StorageService.write(_boxName, weeks);
+    await StorageService.write(box_name, weeks);
   }
 
   // This function helps you to set the weekly budget.

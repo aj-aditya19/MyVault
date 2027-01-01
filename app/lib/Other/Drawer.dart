@@ -1,4 +1,3 @@
-// Side menu of the app.
 import 'package:app/Screens/Journal/diary_screen.dart';
 import 'package:app/Screens/Journal/wins_screen.dart';
 import 'package:app/Screens/Journal/points_screen.dart';
@@ -12,7 +11,6 @@ import 'package:app/Other/license_screen.dart';
 import 'package:app/Other/setting_screen.dart';
 import 'package:app/core/widgets/pin_gate.dart';
 
-// This widget shows the side menu.
 class MyDrawer extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -25,27 +23,25 @@ class MyDrawer extends StatefulWidget {
     this.onLoggedOut,
   });
 
-  // This function creates the state of this widget.
   @override
-  State<MyDrawer> createState() => _MyDrawerState();
+  State<MyDrawer> createState() => MyDrawerState();
 }
 
-// This class manages the side menu.
-class _MyDrawerState extends State<MyDrawer> {
-  // This function opens the projects screen.
+class MyDrawerState extends State<MyDrawer> {
   Future<void> _openProjects() async {
     final unlocked = await ensureSectionUnlocked(
       context,
       sectionName: 'Projects',
     );
-    if (!unlocked || !mounted) return;
+    if (!unlocked || !mounted) {
+      return;
+    }
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const Projecthome()),
     );
   }
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

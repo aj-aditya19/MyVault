@@ -1,14 +1,11 @@
-// Settings screen for security and account options.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:app/Other/license_screen.dart';
-import 'package:app/core/services/notification_service.dart';
 import 'package:app/core/services/pin_service.dart';
 import 'package:app/core/services/storage_service.dart';
 import 'package:app/core/services/sync_manager.dart';
 import 'package:app/core/widgets/pin_gate.dart';
 
-// This widget shows the settings screen.
 class SettingScreen extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -21,53 +18,52 @@ class SettingScreen extends StatefulWidget {
     this.onLoggedOut,
   });
 
-  // This function creates the state of this widget.
   @override
   State<SettingScreen> createState() => _SettingScreenState();
 }
 
-// This class manages the settings screen.
 class _SettingScreenState extends State<SettingScreen> {
   bool notificationsEnabled = true;
   bool compactCards = false;
 
-  bool _hasPin = false;
-  bool _biometricEnabled = false;
-  bool _biometricAvailable = false;
+  bool hasPint = false;
+  bool biometricEnabled = false;
+  bool biometricAvailable = false;
 
-  // This function loads the security settings when the screen opens.
   @override
   void initState() {
     super.initState();
-    _loadSecurityState();
+    loadSecurityState();
   }
 
-  // This function reads the PIN and biometric settings.
-  Future<void> _loadSecurityState() async {
+  Future<void> loadSecurityState() async {
     final pinService = context.read<PinService>();
-    final hasPin = await pinService.hasPin();
+    final hasPin = await pinService.pin_is_already_set_or_not();
     final bioEnabled = await pinService.isBiometricEnabled();
     final bioAvailable = await pinService.biometricAvailable();
     if (!mounted) return;
     setState(() {
-      _hasPin = hasPin;
-      _biometricEnabled = bioEnabled;
-      _biometricAvailable = bioAvailable;
+      hasPint = hasPin;
+      biometricEnabled = bioEnabled;
+      biometricAvailable = bioAvailable;
     });
   }
 
-  // This function helps you to change your PIN.
-  Future<void> _changePin() async {
+  Future<void> changePin() async {
     final pinService = context.read<PinService>();
-    if (_hasPin) {
+    if (hasPint) {
       final verified = await ensureSectionUnlocked(
         context,
         sectionName: 'Settings',
       );
-      if (!verified) return;
+      if (!verified) {
+        return;
+      }
       await pinService.removePin();
     }
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -76,19 +72,16 @@ class _SettingScreenState extends State<SettingScreen> {
         fullscreenDialog: true,
       ),
     );
-    _loadSecurityState();
+    loadSecurityState();
   }
 
-  // This function helps you to sign out.
   Future<void> _signOut(BuildContext listContext) async {
     final confirmed = await showDialog<bool>(
       context: listContext,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Sign out?'),
         content: const Text(
-          'This removes your data from this device only. It stays safely '
-          'saved on the server and comes back automatically the next time '
-          'you log in — on this device or any other.',
+          'This removes your data from this device only. It stays safely saved on the server and comes back automatically the next time you log in — on this device or any other.',
         ),
         actions: [
           TextButton(
@@ -103,19 +96,22 @@ class _SettingScreenState extends State<SettingScreen> {
       ),
     );
 
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !mounted) {
+      return;
+    }
     await SyncManager.signOut();
     await StorageService.clearAllLocalBoxes();
 
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
 
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Signed out'),
         content: const Text(
-          'Your data has been removed from this device, but it is still '
-          'saved on the server. Log back in anytime to get it back.',
+          'Your data has been removed from this device, but it is still saved on the server. Log back in anytime to get it back.',
         ),
         actions: [
           FilledButton(
@@ -126,31 +122,35 @@ class _SettingScreenState extends State<SettingScreen> {
       ),
     );
 
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     Navigator.of(context).popUntil((route) => route.isFirst);
     widget.onLoggedOut?.call();
   }
 
-  // This function removes the saved PIN.
-  Future<void> _removePin() async {
+  Future<void> removePin() async {
     final pinService = context.read<PinService>();
     final verified = await ensureSectionUnlocked(
       context,
       sectionName: 'Settings',
     );
-    if (!verified) return;
+    if (!verified) {
+      return;
+    }
     await pinService.removePin();
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('PIN removed. Locked sections are now open.'),
       ),
     );
-    _loadSecurityState();
+    loadSecurityState();
   }
 
-  // This function locks the protected sections immediately.
-  Future<void> _lockNow() async {
+  Future<void> lockNow() async {
     context.read<PinService>().lockNow();
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -159,14 +159,12 @@ class _SettingScreenState extends State<SettingScreen> {
     );
   }
 
-  // This function turns biometric unlock on or off.
-  Future<void> _toggleBiometric(bool value) async {
+  Future<void> toggleBiometric(bool value) async {
     final pinService = context.read<PinService>();
     await pinService.setBiometricEnabled(value);
-    setState(() => _biometricEnabled = value);
+    setState(() => biometricEnabled = value);
   }
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -252,29 +250,29 @@ class _SettingScreenState extends State<SettingScreen> {
               children: [
                 ListTile(
                   leading: const Icon(Icons.pin_outlined),
-                  title: Text(_hasPin ? "Change PIN" : "Set up a PIN"),
+                  title: Text(hasPint ? "Change PIN" : "Set up a PIN"),
                   subtitle: const Text("Protects Money, Schedule & Projects"),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                  onTap: _changePin,
+                  onTap: changePin,
                 ),
-                if (_hasPin) ...[
+                if (hasPint) ...[
                   const Divider(height: 1),
-                  if (_biometricAvailable)
+                  if (biometricAvailable)
                     SwitchListTile.adaptive(
                       secondary: const Icon(Icons.fingerprint_rounded),
                       title: const Text("Biometric unlock"),
                       subtitle: const Text(
                         "Use fingerprint or face instead of the PIN",
                       ),
-                      value: _biometricEnabled,
-                      onChanged: _toggleBiometric,
+                      value: biometricEnabled,
+                      onChanged: toggleBiometric,
                     ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.lock_clock_outlined),
                     title: const Text("Lock now"),
                     subtitle: const Text("Re-lock Money, Schedule & Projects"),
-                    onTap: _lockNow,
+                    onTap: lockNow,
                   ),
                   const Divider(height: 1),
                   ListTile(
@@ -286,7 +284,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       "Remove PIN",
                       style: TextStyle(color: scheme.error),
                     ),
-                    onTap: _removePin,
+                    onTap: removePin,
                   ),
                 ],
                 const Divider(height: 1),

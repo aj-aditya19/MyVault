@@ -16,14 +16,14 @@ class Quoteshome extends StatefulWidget {
 class _QuoteshomeState extends State<Quoteshome> {
   final TextEditingController controller = TextEditingController();
   List<String> quotesList = [];
-  bool _loading = true;
+  bool loading = true;
 
-  static const String _boxName = 'quotes_file';
+  static const String box_name = 'quotes_file';
 
   // This function loads saved quotes.
   Future<void> inifile() async {
     List<dynamic> decoded = await StorageService.read<List<dynamic>>(
-      _boxName,
+      box_name,
       <dynamic>[],
     );
 
@@ -34,20 +34,20 @@ class _QuoteshomeState extends State<Quoteshome> {
       );
       if (legacy is List && legacy.isNotEmpty) {
         decoded = legacy;
-        await StorageService.write(_boxName, decoded);
+        await StorageService.write(box_name, decoded);
       }
     }
 
     if (!mounted) return;
     setState(() {
       quotesList = List<String>.from(decoded);
-      _loading = false;
+      loading = false;
     });
   }
 
   // This function saves the quotes.
   Future<void> saveQuotes() async {
-    await StorageService.write(_boxName, quotesList);
+    await StorageService.write(box_name, quotesList);
   }
 
   // This function loads quotes when the screen opens.
@@ -154,7 +154,7 @@ class _QuoteshomeState extends State<Quoteshome> {
         onPressed: () => _openQuoteForm(),
         child: const Icon(Icons.add),
       ),
-      body: _loading
+      body: loading
           ? const Center(child: CircularProgressIndicator())
           : quotesList.isEmpty
           ? Center(

@@ -37,17 +37,17 @@ class _DailyCheckinScreenState extends State<DailyCheckinScreen> {
   @override
   void initState() {
     super.initState();
-    _loadData();
+    loadData();
   }
 
   // This function loads all check-in data.
-  Future<void> _loadData() async {
-    await _loadConstantGoals();
-    await _loadCheckin();
+  Future<void> loadData() async {
+    await loadConstantGoals();
+    await loadCheckin();
   }
 
   // This function reads your daily goals.
-  Future<void> _loadConstantGoals() async {
+  Future<void> loadConstantGoals() async {
     try {
       final decoded = await StorageService.readMap(_goalsBox);
       final rawGoals = (decoded['goals'] as List?) ?? const [];
@@ -62,7 +62,7 @@ class _DailyCheckinScreenState extends State<DailyCheckinScreen> {
   }
 
   // This function reads today's check-in.
-  Future<void> _loadCheckin() async {
+  Future<void> loadCheckin() async {
     try {
       Map<String, dynamic> allCheckins = await StorageService.readMap(
         _checkinBox,

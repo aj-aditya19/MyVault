@@ -1,29 +1,24 @@
-// Your personal values.
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:app/core/services/storage_service.dart';
 
-// This widget shows your values.
 class Valueshome extends StatefulWidget {
   const Valueshome({super.key});
 
-  // This function creates the state of this widget.
   @override
   State<Valueshome> createState() => _ValueshomeState();
 }
 
-// This class manages the values list.
 class _ValueshomeState extends State<Valueshome> {
   final TextEditingController controller = TextEditingController();
   List<String> valuesList = [];
-  bool _loading = true;
+  bool loading = true;
 
-  static const String _boxName = 'values_file';
+  static const String box_name = 'values_file';
 
-  // This function loads saved values.
   Future<void> inifile() async {
     List<dynamic> decoded = await StorageService.read<List<dynamic>>(
-      _boxName,
+      box_name,
       <dynamic>[],
     );
 
@@ -34,37 +29,35 @@ class _ValueshomeState extends State<Valueshome> {
       );
       if (legacy is List && legacy.isNotEmpty) {
         decoded = legacy;
-        await StorageService.write(_boxName, decoded);
+        await StorageService.write(box_name, decoded);
       }
     }
 
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     setState(() {
       valuesList = List<String>.from(decoded);
-      _loading = false;
+      loading = false;
     });
   }
 
-  // This function saves the values.
   Future<void> saveValues() async {
-    await StorageService.write(_boxName, valuesList);
+    await StorageService.write(box_name, valuesList);
   }
 
-  // This function loads values when the screen opens.
   @override
   void initState() {
     super.initState();
     inifile();
   }
 
-  // This function frees resources when the screen closes.
   @override
   void dispose() {
     controller.dispose();
     super.dispose();
   }
 
-  // This function opens the form to add or edit a value.
   Future<void> _openValueForm({int? editIndex}) async {
     controller.text = editIndex != null ? valuesList[editIndex] : '';
     final scheme = Theme.of(context).colorScheme;
@@ -98,9 +91,13 @@ class _ValueshomeState extends State<Valueshome> {
       ),
     );
 
-    if (saved != true) return;
+    if (saved != true) {
+      return;
+    }
     final text = controller.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty) {
+      return;
+    }
 
     setState(() {
       if (editIndex == null) {
@@ -113,7 +110,6 @@ class _ValueshomeState extends State<Valueshome> {
     await saveValues();
   }
 
-  // This function asks before deleting a value.
   Future<bool> _confirmDelete(String value) async {
     final scheme = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
@@ -140,7 +136,6 @@ class _ValueshomeState extends State<Valueshome> {
     return confirmed ?? false;
   }
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -154,7 +149,7 @@ class _ValueshomeState extends State<Valueshome> {
         onPressed: () => _openValueForm(),
         child: const Icon(Icons.add),
       ),
-      body: _loading
+      body: loading
           ? const Center(child: CircularProgressIndicator())
           : valuesList.isEmpty
           ? Center(

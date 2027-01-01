@@ -18,14 +18,14 @@ class WinsScreen extends StatefulWidget {
 // This class manages wins and failures.
 class _WinsScreenState extends State<WinsScreen> {
   List<Map<String, dynamic>> _items = [];
-  bool _loading = true;
+  bool loading = true;
 
   // This function loads entries when the screen opens.
   @override
   void initState() {
     super.initState();
     AppRange.selected.addListener(_refresh);
-    _load();
+    load();
   }
 
   // This function stops listening when the screen closes.
@@ -39,12 +39,12 @@ class _WinsScreenState extends State<WinsScreen> {
   void _refresh() => setState(() {});
 
   // This function reads saved entries.
-  Future<void> _load() async {
+  Future<void> load() async {
     final data = await StorageService.readList('wins_failures');
     if (!mounted) return;
     setState(() {
       _items = data;
-      _loading = false;
+      loading = false;
     });
   }
 
@@ -125,7 +125,7 @@ class _WinsScreenState extends State<WinsScreen> {
             ],
           ),
         ),
-        body: _loading
+        body: loading
             ? const Center(child: CircularProgressIndicator())
             : TabBarView(children: [_list('win'), _list('failure')]),
       ),

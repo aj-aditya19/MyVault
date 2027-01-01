@@ -17,14 +17,14 @@ class EarningsScreen extends StatefulWidget {
 // This class manages the earnings list.
 class _EarningsScreenState extends State<EarningsScreen> {
   List<Map<String, dynamic>> _items = [];
-  bool _loading = true;
+  bool loading = true;
 
   // This function loads earnings when the screen opens.
   @override
   void initState() {
     super.initState();
     AppRange.selected.addListener(_refresh);
-    _load();
+    load();
   }
 
   // This function stops listening when the screen closes.
@@ -38,12 +38,12 @@ class _EarningsScreenState extends State<EarningsScreen> {
   void _refresh() => setState(() {});
 
   // This function reads saved earnings.
-  Future<void> _load() async {
+  Future<void> load() async {
     final data = await StorageService.readList('earnings');
     if (!mounted) return;
     setState(() {
       _items = data;
-      _loading = false;
+      loading = false;
     });
   }
 
@@ -78,7 +78,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
   // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (loading) return const Center(child: CircularProgressIndicator());
 
     final shown = _items.where((i) {
       final date = DateTime.tryParse('${i['date']}');

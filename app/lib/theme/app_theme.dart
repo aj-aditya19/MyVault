@@ -1,11 +1,8 @@
-// Colors and styles of the app.
 import 'package:flutter/material.dart';
 
-// This class defines the app themes.
 class AppTheme {
   static const Color _seed = Color(0xFF0E7490);
 
-  // This function returns the light theme.
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
       seedColor: _seed,
@@ -41,7 +38,6 @@ class AppTheme {
     );
   }
 
-  // This function returns the dark theme.
   static ThemeData get dark {
     final scheme = ColorScheme.fromSeed(
       seedColor: _seed,

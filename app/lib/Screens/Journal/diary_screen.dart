@@ -17,13 +17,13 @@ class _DiaryScreenState extends State<DiaryScreen> {
   final _text = TextEditingController();
   Map<String, dynamic> _entries = {};
   String _day = isoDay(DateTime.now());
-  bool _loading = true;
+  bool loading = true;
 
   // This function loads the diary when the screen opens.
   @override
   void initState() {
     super.initState();
-    _load();
+    load();
   }
 
   // This function frees the text controller.
@@ -34,13 +34,13 @@ class _DiaryScreenState extends State<DiaryScreen> {
   }
 
   // This function reads saved entries.
-  Future<void> _load() async {
+  Future<void> load() async {
     final data = await StorageService.readMap('diary');
     if (!mounted) return;
     setState(() {
       _entries = data;
       _text.text = data[_day]?['text'] ?? '';
-      _loading = false;
+      loading = false;
     });
   }
 
@@ -79,7 +79,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
     final today = isoDay(DateTime.now());
     return Scaffold(
       appBar: AppBar(title: const Text('My Diary')),
-      body: _loading
+      body: loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.all(16),

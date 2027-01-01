@@ -24,7 +24,7 @@ class DashboardScreen extends StatefulWidget {
 
 // This class manages the dashboard data.
 class _DashboardScreenState extends State<DashboardScreen> {
-  bool _loading = true;
+  bool loading = true;
   int _completedToday = 0;
   // This function turns decimal hours into hours and minutes text.
   String formatHours(double hours) {
@@ -43,19 +43,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    load();
   }
 
   // This function loads all dashboard data.
-  Future<void> _load() async {
-    await Future.wait([_loadTaskStats(), _loadStudyStats()]);
+  Future<void> load() async {
+    await Future.wait([loadTaskStats(), loadStudyStats()]);
     if (mounted) {
-      setState(() => _loading = false);
+      setState(() => loading = false);
     }
   }
 
   // This function counts today's and this week's (Fri-Thu) tasks.
-  Future<void> _loadTaskStats() async {
+  Future<void> loadTaskStats() async {
     final allTasks = await StorageService.readMap('tasks');
     final now = DateTime.now();
     final todayKey = dayKeyFor(now);
@@ -89,7 +89,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final d = int.tryParse(parts[2]);
         if (y != null && m != null && d != null) {
           final date = DateTime(y, m, d);
-          if (!date.isBefore(WeekUtils.startOfWeek(now)) && !date.isAfter(now)) {
+          if (!date.isBefore(WeekUtils.startOfWeek(now)) &&
+              !date.isAfter(now)) {
             weeklyTotal += tasks.length;
             weeklyDone += tasks.where((t) => t.isDone).length;
           }
@@ -105,7 +106,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   // This function adds up study time for this week (Fri-Thu).
-  Future<void> _loadStudyStats() async {
+  Future<void> loadStudyStats() async {
     final raw = await StorageService.readList('study_sessions');
     final now = DateTime.now();
     final startOfWeek = WeekUtils.startOfWeek(now);
@@ -131,7 +132,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
     await Navigator.push(context, MaterialPageRoute(builder: (_) => builder()));
     if (mounted) {
-      _load();
+      load();
     }
   }
 
@@ -153,12 +154,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final scheme = Theme.of(context).colorScheme;
     final columns = Responsive.gridColumns(context);
 
-    if (_loading) {
+    if (loading) {
       return const Center(child: CircularProgressIndicator());
     }
 
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: load,
       child: ResponsiveContent(
         child: ListView(
           padding: EdgeInsets.all(12),

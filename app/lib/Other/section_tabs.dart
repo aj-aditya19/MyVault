@@ -1,7 +1,5 @@
-// Reusable tabs to switch between parts of a section.
 import 'package:flutter/material.dart';
 
-// This widget shows the tab buttons of a section.
 class SectionTabs extends StatelessWidget {
   final List<String> labels;
   final int selectedIndex;
@@ -16,7 +14,6 @@ class SectionTabs extends StatelessWidget {
     this.icons,
   });
 
-  // This function builds the UI of this widget.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

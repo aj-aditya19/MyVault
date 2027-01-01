@@ -15,7 +15,7 @@ class StatisticshomeScreen extends StatefulWidget {
 
 // This class manages the selected week and chart data.
 class _StatisticshomeScreenState extends State<StatisticshomeScreen> {
-  bool _loading = true;
+  bool loading = true;
 
   Map<String, dynamic> _allData = {};
   List<_StudyPoint> _points = [];
@@ -29,7 +29,7 @@ class _StatisticshomeScreenState extends State<StatisticshomeScreen> {
 
     _currentWeekStart = getStartOfWeek(DateTime.now());
 
-    _loadStudyHours();
+    loadStudyHours();
   }
 
   // This function returns the Friday of a week.
@@ -39,20 +39,20 @@ class _StatisticshomeScreenState extends State<StatisticshomeScreen> {
   DateTime getEndOfWeek(DateTime date) => WeekUtils.endOfWeek(date);
 
   // This function reads study hours from daily check-ins.
-  Future<void> _loadStudyHours() async {
+  Future<void> loadStudyHours() async {
     try {
       _allData = await StorageService.readMap('daily_checkin');
 
       setState(() {
         _points = getWeekPoints(_currentWeekStart, _allData);
 
-        _loading = false;
+        loading = false;
       });
     } catch (e) {
       setState(() {
         _points = getWeekPoints(_currentWeekStart, {});
 
-        _loading = false;
+        loading = false;
       });
     }
   }
@@ -137,7 +137,7 @@ class _StatisticshomeScreenState extends State<StatisticshomeScreen> {
         title: const Text('Statistics'),
         backgroundColor: Colors.transparent,
       ),
-      body: _loading
+      body: loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.all(16),

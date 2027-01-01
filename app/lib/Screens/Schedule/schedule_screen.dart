@@ -17,7 +17,7 @@ class ScheduleScreen extends StatefulWidget {
 
 // This class manages events and views.
 class _ScheduleScreenState extends State<ScheduleScreen> {
-  static const String _boxName = 'schedule_events';
+  static const String box_name = 'schedule_events';
   static const List<String> _monthNames = [
     'January',
     'February',
@@ -43,7 +43,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   ];
 
   List<ScheduleEvent> _events = [];
-  bool _loading = true;
+  bool loading = true;
 
   String _viewMode = 'week';
   DateTime _selectedDate = _startOfDay(DateTime.now());
@@ -53,7 +53,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    load();
   }
 
   // This function removes the time part of a date.
@@ -63,8 +63,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   DateTime get _today => _startOfDay(DateTime.now());
 
   // This function reads saved events.
-  Future<void> _load() async {
-    final raw = await StorageService.readList(_boxName);
+  Future<void> load() async {
+    final raw = await StorageService.readList(box_name);
     final events =
         raw
             .whereType<Map>()
@@ -73,7 +73,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           ..sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
     setState(() {
       _events = events;
-      _loading = false;
+      loading = false;
     });
   }
 
@@ -81,7 +81,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   Future<void> _persist() async {
     _events.sort((a, b) => a.startDateTime.compareTo(b.startDateTime));
     await StorageService.write(
-      _boxName,
+      box_name,
       _events.map((e) => e.toJson()).toList(),
     );
     await DailyReminderService.schedule();
@@ -347,7 +347,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         onPressed: () => _openEventForm(defaultDate: _selectedDate),
         child: const Icon(Icons.add),
       ),
-      body: _loading
+      body: loading
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
               child: Padding(

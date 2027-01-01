@@ -18,7 +18,7 @@ class Dailyhistory extends StatefulWidget {
 // This class manages the task history.
 class _DailyhistoryState extends State<Dailyhistory> {
   Map<String, List<TaskItem>> dailyTasks = {};
-  bool _loading = true;
+  bool loading = true;
 
   // This function redraws the screen when the range changes.
   void _onRange() => setState(() {});
@@ -59,7 +59,7 @@ class _DailyhistoryState extends State<Dailyhistory> {
 
     setState(() {
       dailyTasks = parsed;
-      _loading = false;
+      loading = false;
     });
   }
 
@@ -133,14 +133,15 @@ class _DailyhistoryState extends State<Dailyhistory> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    if (_loading) {
+    if (loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    final entries = dailyTasks.entries
-        .where((e) => AppRange.selected.value.containsKey(e.key))
-        .toList()
-      ..sort((a, b) => _date(b.key).compareTo(_date(a.key)));
+    final entries =
+        dailyTasks.entries
+            .where((e) => AppRange.selected.value.containsKey(e.key))
+            .toList()
+          ..sort((a, b) => _date(b.key).compareTo(_date(a.key)));
     int totalDays = entries.length;
     int totalDaysPass = entries.where((entry) => isPass(entry.value)).length;
 
